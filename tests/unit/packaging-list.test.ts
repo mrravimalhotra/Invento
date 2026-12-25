@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeFilterCount, extraUsed, filterText, matchesFilters, NO_FILTERS, packedText } from "../../lib/packaging-list";
+import { activeFilterCount, belowUnitCount, chooseMaterial, materialQuantity, extraUsed, filterText, matchesFilters, NO_FILTERS, packedText } from "../../lib/packaging-list";
 
 const row = { issue_date: "2026-11-25", department: "store" };
 
@@ -35,4 +35,31 @@ test("extra material is counted only for counted units", () => {
   assert.equal(extraUsed("25", "bottle", "25"), 0);
   assert.equal(extraUsed("24", "nos", "25"), 0);
   assert.equal(extraUsed("26", "ml", "25"), 0);
+});
+
+const blank = { itemId: "", quantity: "", unit: "" };
+
+test("a counted material follows the unit count until a quantity is typed", () => {
+  const m = chooseMaterial(blank, "a", "nos");
+  assert.equal(materialQuantity(m, "25"), "25");
+  assert.equal(materialQuantity(m, "30"), "30");
+  const typed = { ...m, quantity: "26", auto: false };
+  assert.equal(materialQuantity(typed, "30"), "26");
+  assert.equal(materialQuantity(chooseMaterial(typed, "b", "bottle"), "30"), "26");
+});
+
+test("a weighed material, or one without a unit, is left blank", () => {
+  assert.equal(materialQuantity(chooseMaterial(blank, "a", "kg"), "25"), "");
+  assert.equal(materialQuantity(chooseMaterial(blank, "a", null), "25"), "");
+  assert.equal(materialQuantity(chooseMaterial(chooseMaterial(blank, "a", "nos"), "b", "ml"), "25"), "");
+  assert.equal(materialQuantity(chooseMaterial(chooseMaterial(blank, "a", "nos"), "", undefined), "25"), "");
+});
+
+test("the reminder for a typed quantity below the unit count", () => {
+  const typed = { itemId: "a", quantity: "26", unit: "nos", auto: false };
+  assert.equal(belowUnitCount(typed, "30"), true);
+  assert.equal(belowUnitCount(typed, "26"), false);
+  assert.equal(belowUnitCount({ ...typed, unit: "g" }, "30"), false);
+  assert.equal(belowUnitCount({ ...typed, auto: true }, "30"), false);
+  assert.equal(belowUnitCount(typed, ""), false);
 });

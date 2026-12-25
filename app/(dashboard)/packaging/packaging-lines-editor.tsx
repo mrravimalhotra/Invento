@@ -6,6 +6,7 @@ import { Input, Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { compatibleUnits, convertUnit } from "@/lib/constants/units";
 import { isLegacyCode } from "@/lib/utils";
+import { materialQuantity } from "@/lib/packaging-list";
 import { PackagingMaterialsEditor, type MaterialLine, type PackagingItemOption } from "./packaging-materials-editor";
 
 // FB-0052 (2 Oct 2026): a Store / R&D packaging issue can carry several lines
@@ -136,7 +137,7 @@ export function PackagingLinesEditor({
 
     for (const [mi, m] of l.mats.entries()) {
       const item = itemOf(m.itemId);
-      const q = Number(m.quantity);
+      const q = Number(materialQuantity(m, l.units));
       if (!item || !(q > 0) || !m.unit) continue;
       const need = item.unit ? convertUnit(q, m.unit, item.unit) : q;
       if (need === null) continue;
@@ -300,6 +301,7 @@ export function PackagingLinesEditor({
                       namePrefix={`ln${i}_`}
                       onLinesChange={(mats) => update(l.key, { mats })}
                       shortItems={matShort}
+                      unitCount={l.units}
                     />
                   </td>
                   <td className="px-3 py-3">

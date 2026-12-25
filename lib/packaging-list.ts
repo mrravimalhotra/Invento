@@ -42,7 +42,32 @@ export function packedText(r: { department: string; unit_count: number | string;
 // How many more of a counted material (nos, bottle, pack) were used than packs made; 0 when
 // not more, or when the material is weighed or measured and the two cannot be compared.
 export function extraUsed(quantity: number | string, unit: string, unitCount: number | string): number {
-  if (["weight", "volume"].includes(unitFamily(unit) ?? "")) return 0;
+  if (!isCounted(unit)) return 0;
   const extra = Number(quantity) - Number(unitCount);
   return extra > 0 ? extra : 0;
+}
+
+// FB-0066 c (25 Dec 2026), New issue form: a counted material (nos, bottle, pack) starts with the
+// line's unit count and follows it (auto) until the person types their own quantity.
+export type MaterialEntry = { itemId: string; quantity: string; unit: string; auto?: boolean };
+
+const isCounted = (unit: string | null | undefined): unit is string =>
+  !!unit && !["weight", "volume"].includes(unitFamily(unit) ?? "");
+
+export function materialQuantity(m: MaterialEntry, unitCount: string): string {
+  return m.auto ? unitCount : m.quantity;
+}
+
+// The row after another material is chosen in it. A quantity the person typed is kept.
+export function chooseMaterial(m: MaterialEntry, itemId: string, itemUnit: string | null | undefined): MaterialEntry {
+  const unit = itemUnit || m.unit || "";
+  const typed = !m.auto && m.quantity !== "";
+  if (typed) return { itemId, quantity: m.quantity, unit, auto: false };
+  return { itemId, quantity: "", unit, auto: itemId !== "" && isCounted(itemUnit) };
+}
+
+// A typed quantity below the unit count is probably out of date: a reminder, not a block.
+export function belowUnitCount(m: MaterialEntry, unitCount: string): boolean {
+  const q = Number(m.quantity);
+  return !m.auto && m.itemId !== "" && isCounted(m.unit) && q > 0 && q < Number(unitCount);
 }

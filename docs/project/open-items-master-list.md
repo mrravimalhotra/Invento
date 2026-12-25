@@ -243,6 +243,7 @@ Earlier note (29 Sept 2026): everything else in this section is finished. Part A
 | E99 | Dashboard My tasks: Hide legacy data, stale drafts, phone header (Pass 132) | On a phone, the Hide legacy data box sits under the Dashboard title with nothing running off the screen; ticking it makes the My tasks counts leave out LEG- records. | Open |
 | E100 | Item Master opens on Raw material (Pass 134, FB-0062) | (1) Item Master opens on Raw material, and All is the last tab. (2) Click the low stock alert at the top: it opens the All tab. | Open |
 | E101 | Packaging list redesign (Pass 135, FB-0066) | (1) Packaging shows the product name beside each code. (2) Set From and To: only issues in that period stay, and the PDF has the same rows. (3) On a phone each issue is a card. | Open |
+| E102 | New packaging issue: automatic count (Pass 136, FB-0066) | Packaging → New issue → Store: enter a unit count and choose a material. The quantity fills in; type another figure, change the unit count, and your figure stays. | Open |
 
 ### F. Scan findings (full-app scan, started 10 Oct 2026; added at the end of each phase)
 
@@ -636,7 +637,7 @@ Status column: **Built** means the fix is in the code and was recorded as live. 
 | FB-0063 | Raw and packing stock with price; start and end date filter | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0064 | Inventory Ledger: separate raw, packing and finished | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0065 | Asks for a meeting on the ledger and stock statement | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
-| FB-0066 | Packaging: date filter, product name, automatic unit count | **Date filter and product name built 25 Dec 2026 (live check E101).** Automatic unit count not built, to be discussed. Awaiting review on the screen | 22 Dec |
+| FB-0066 | Packaging: date filter, product name, automatic unit count | **All three parts built 25 Dec 2026 (live checks E101, E102).** Awaiting review on the screen | 22 Dec |
 | FB-0067 | COA template for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0068 | QC quantity for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0069 | Wastage for packing material (already works; to be clarified) | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |

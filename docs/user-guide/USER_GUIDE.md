@@ -696,7 +696,7 @@ Finished Product needs an approved recipe (MFR) and approved raw material batche
 1. Go to Manufacturing → Packaging and start a new issue.
 2. Choose the **department** (Store, R&D or Production) and the **Issue date**. The Issue date is required and starts as today; you can enter an earlier date, but not a future one.
 3. For each line (Store or R&D), pick the **approved finished product batch** being packed, the **pack size** (quantity and unit, for example 200 ml) and the **number of packs**. The number of packs cannot use more than what is left of that batch.
-4. Add the **packaging materials** used (material, quantity and unit). They are taken from their purchase batches oldest first.
+4. Add the **packaging materials** used (material, quantity and unit). For materials counted in nos, bottles or packs, the quantity fills in from the number of packs (green box). If you used extra, type your own figure: it then stays as you typed it, even if you change the number of packs. They are taken from their purchase batches oldest first.
 5. Click **Save**, then **Yes, save** in the red box that asks once more. The issue and its materials are saved together, each line gets its own **PKG-** code, and the finished product and packaging material come off stock at once.
 
 **Packing several pack sizes at once (Store/R&D):** after choosing Store or R&D, add one line for each pack size or batch (for example 200 ml × 50 and 1 ltr × 8 from the same batch), up to 30 lines in one save. Each line has its own packaging materials and gets its own packaging issue code. The Issue date and department are shared. The form shows the bulk product each line uses and what is left in each batch; if any line can't be saved, none are.
