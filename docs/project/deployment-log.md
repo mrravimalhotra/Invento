@@ -15,7 +15,7 @@ Older history: `claude/deployment-archive.md` (search it, don't read it whole). 
 
 | | Value | Verified |
 |---|---|---|
-| GitHub `main` (live on Vercel) | `dbbbf04` — packing dates (Pass 137), after `2d10bc2` — automatic count (Pass 136), after `1682921` — Packaging list redesign (Pass 135), after `04557f9` — Item Master opens on Raw material (Pass 134), after `6cb4452` — Dashboard subtitle (Pass 133), after `296fb80` — Dashboard My tasks fix (Pass 132), after `d64f26c` — QC two-person guards (migration 0128) | 17 Nov 2026: branch and `main` at the same commit (`git ls-remote`) |
+| GitHub `main` (live on Vercel) | `2d8c9fa` — Inventory Ledger by item type (Pass 138), after `dbbbf04` — packing dates (Pass 137), after `2d10bc2` — automatic count (Pass 136), after `1682921` — Packaging list redesign (Pass 135), after `04557f9` — Item Master opens on Raw material (Pass 134), after `6cb4452` — Dashboard subtitle (Pass 133), after `296fb80` — Dashboard My tasks fix (Pass 132), after `d64f26c` — QC two-person guards (migration 0128) | 17 Nov 2026: branch and `main` at the same commit (`git ls-remote`) |
 | Latest migration run in Supabase | `0129_packing_dates.sql` | Applied by the Supabase GitHub integration on push to `main`, 25 Dec 2026; Claude checked `schema_migrations` read-only (129 rows) |
 | Pending (delivered, not yet applied) | Nothing | — |
 | Next migration number | `0130` | 25 Dec 2026 (0129 is live; Claude checked schema_migrations: 129 rows) |
@@ -41,6 +41,7 @@ SQL run by hand in the SQL Editor); the rows below up to `dff89f5` were delivere
 
 | Date | GitHub commit | What | Migration | Code pushed | Migration run | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | `2d8c9fa` | Inventory Ledger and Stock Position by item type, stock card, Unpacked / Packed (known issues Pass 138, FB-0064 step 1, live check E104) | — | ✅ | — | Pushed by Claude |
 | 2026-12-25 | `847e70c`, `dbbbf04` | Packing start and packing end on packaging issues (migration 0129; known issues Pass 137, FB-0066, live check E103) | 0129 | ✅ | ✅ | Pushed by Claude; database part first |
 | 2026-12-25 | `2d10bc2` | New packaging issue: automatic count (known issues Pass 136, FB-0066, live check E102) | — | ✅ | — | Pushed by Claude |
 | 2026-12-25 | `1682921` | Packaging list redesigned: product name, date and department filters (known issues Pass 135, FB-0066, live check E101) | — | ✅ | — | Pushed by Claude |
