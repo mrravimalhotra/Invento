@@ -15,10 +15,10 @@ Older history: `claude/deployment-archive.md` (search it, don't read it whole). 
 
 | | Value | Verified |
 |---|---|---|
-| GitHub `main` (live on Vercel) | `2d10bc2` — automatic count (Pass 136), after `1682921` — Packaging list redesign (Pass 135), after `04557f9` — Item Master opens on Raw material (Pass 134), after `6cb4452` — Dashboard subtitle (Pass 133), after `296fb80` — Dashboard My tasks fix (Pass 132), after `d64f26c` — QC two-person guards (migration 0128) | 17 Nov 2026: branch and `main` at the same commit (`git ls-remote`) |
-| Latest migration run in Supabase | `0128_qc_two_person_guards.sql` | Applied by the Supabase GitHub integration on push to `main`, 2 Nov 2026; Claude checked `schema_migrations` read-only (128 rows) |
+| GitHub `main` (live on Vercel) | `dbbbf04` — packing dates (Pass 137), after `2d10bc2` — automatic count (Pass 136), after `1682921` — Packaging list redesign (Pass 135), after `04557f9` — Item Master opens on Raw material (Pass 134), after `6cb4452` — Dashboard subtitle (Pass 133), after `296fb80` — Dashboard My tasks fix (Pass 132), after `d64f26c` — QC two-person guards (migration 0128) | 17 Nov 2026: branch and `main` at the same commit (`git ls-remote`) |
+| Latest migration run in Supabase | `0129_packing_dates.sql` | Applied by the Supabase GitHub integration on push to `main`, 25 Dec 2026; Claude checked `schema_migrations` read-only (129 rows) |
 | Pending (delivered, not yet applied) | Nothing | — |
-| Next migration number | `0129` | 2 Nov 2026 (0128 is live; Claude checked schema_migrations: 128 rows) |
+| Next migration number | `0130` | 25 Dec 2026 (0129 is live; Claude checked schema_migrations: 129 rows) |
 
 ## How deliveries work (and how to verify)
 
@@ -41,6 +41,7 @@ SQL run by hand in the SQL Editor); the rows below up to `dff89f5` were delivere
 
 | Date | GitHub commit | What | Migration | Code pushed | Migration run | Notes |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | `847e70c`, `dbbbf04` | Packing start and packing end on packaging issues (migration 0129; known issues Pass 137, FB-0066, live check E103) | 0129 | ✅ | ✅ | Pushed by Claude; database part first |
 | 2026-12-25 | `2d10bc2` | New packaging issue: automatic count (known issues Pass 136, FB-0066, live check E102) | — | ✅ | — | Pushed by Claude |
 | 2026-12-25 | `1682921` | Packaging list redesigned: product name, date and department filters (known issues Pass 135, FB-0066, live check E101) | — | ✅ | — | Pushed by Claude |
 | 2026-12-25 | `04557f9` | Item Master opens on Raw material, All last; low stock alerts open All (known issues Pass 134, FB-0062, live check E100) | — | ✅ | — | Pushed by Claude |
@@ -85,6 +86,7 @@ SQL run by hand in the SQL Editor); the rows below up to `dff89f5` were delivere
 | `0126_void_packaging_issue` | `a94fcfa` | 2026-11-01 | ✅ Live | P6-01: void a packaging issue (opposite ledger rows, bulk and materials back, RM-FP batch out of stock, QC status voided). Suite vp126 37/37 |
 | `0127_void_review_fixes` | `f8e2d38` | 2026-11-01 | ✅ Live | Code review fixes for 0126 (QC void history, rejected material, Stock Statement both ways, unpack sign, per-batch RM yield reversal, QC guard). Suite vr127 21/21 |
 | `0128_qc_two_person_guards` | `d64f26c` | 2026-11-02 | ✅ Live | QC two-person guards (REQ-16, REQ-13 insert path). Suite tp128 21/21 |
+| `0129_packing_dates` | `847e70c` | 2026-12-25 | ✅ Live | Packing start and end on packaging issues. Suite pd129 22/22 |
 | 2026-10-18 | `7cf1989` | Feedback widget: the page's list refreshes after every submitted note, not only the first (known issues Pass 95) | None | ✅ | n/a | Pushed by Claude; no database change |
 | 2026-10-18 | `3356f25` | Code quality cleanup, no behaviour change (Ravi: go): lint ignores `_` parameters, unused code removed (`lib/supabase/client.ts`, `fpEligibleForLabel`, `ITEM_CATEGORIES`, a stale suppression); known issues Pass 94 | None | ✅ | n/a | Pushed by Claude; no database change |
 | 2026-10-18 | `402266c` | Migration 0124 (Ravi: lock only what no screen uses): trigger functions closed to direct calls, `can_manage_coa_template`, `check_sufficient_stock`, `stability_reserve_left` database-only, search_path fixed on every public function; suite sh124; sa113 updated | `0124_function_access_hardening` | ✅ | ✅ | Pushed by Claude; applied by the Supabase GitHub integration |
