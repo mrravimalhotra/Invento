@@ -13,6 +13,8 @@ Ravi decided these on 18 Oct 2026. Each is built after its mockup is approved (P
 | SCAN-P6-01 | A packaging issue made by mistake can never be undone | Inventory Manager or System Admin may void with a reason at any time; bulk, material and packed count return through new ledger rows; issue shows Void. No Store/R&D returns yet. **Built 1 Nov 2026 (migration 0126, Pass 126).** |
 | SCAN-P5-04 | A finished product batch cannot be corrected after Complete, nor closed when it fails | Manager or System Admin may send a Complete - Awaiting QC batch back to In Process (before QC starts); an In Process batch may be closed as failed (raw material stays used, no yield, status Closed). Both audited. |
 
+**New tester feedback (FB-0062 to FB-0070, 22 Dec 2026):** analysed, nothing built. Findings, proposal and open questions: `tester-feedback-review-2026-12-25.md`.
+
 ## 1a. Functional priorities (3 Nov 2026)
 
 Open functional items, ranked by impact (go-live and infrastructure work excluded; see section 5). Details are in the sections and files named.

@@ -16,6 +16,7 @@ A path written as `claude/<name>.md` in these files means the file of that name 
 | `open-items-master-list.md` | Full register: open, parked, closed, tickets, decisions |
 | `pending-items-2026-10-20.md` | Everything still open in one place (20 Oct 2026): decided-to-build, live checks, decisions, parked, go-live, settings, old test data |
 | `known-issues.md` | Pass-by-pass findings and fixes (Pass 53 to 87; passes 1 to 52 are in the Claude project archive, see below) |
+| `tester-feedback-review-2026-12-25.md` | Tester feedback FB-0062 to FB-0070: findings, proposal, open questions (nothing built) |
 | `deployment-log.md` | What is live, migrations run, delivery rows |
 | `production-readiness-rating-2026-10-18.md` | Ratings by category |
 | `go-live-readiness-log.md` | Go-live register G1 to G11 and switch-over checklist |
