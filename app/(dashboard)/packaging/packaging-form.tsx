@@ -7,7 +7,8 @@ import { Field, Select } from "@/components/ui/form";
 import { LinkButton } from "@/components/ui/button";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { DEPARTMENTS } from "@/lib/constants/units";
-import { todayIst } from "@/lib/utils";
+import { cn, todayIst } from "@/lib/utils";
+import { packingDateErrors, type PackingDates } from "@/lib/packaging-list";
 import type { PackagingItemOption } from "./packaging-materials-editor";
 import { PackagingLinesEditor, type PackagingBatchOption } from "./packaging-lines-editor";
 import { ProductionLinesEditor } from "./packaging-production-lines-editor";
@@ -21,6 +22,38 @@ function isStoreOrRnd(d: string) {
   return d === "store" || d === "rnd";
 }
 
+// A date box with its message under it, in place of the hint.
+function DateField({
+  id,
+  label,
+  hint,
+  more,
+  value,
+  error,
+  today,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  more?: string;
+  value: string;
+  error?: string;
+  today: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <Field label={label} htmlFor={id} required hint={error ? undefined : hint} more={more}>
+        <DateInput id={id} name={id} value={value} max={today} required invalid={!!error} onChange={(e) => onChange(e.target.value)} />
+      </Field>
+      <p className={error ? "mt-1.5 text-xs text-red" : "sr-only"} aria-live="polite">
+        {error}
+      </p>
+    </div>
+  );
+}
+
 export function PackagingForm({
   fpBatches,
   packagingItems,
@@ -30,9 +63,14 @@ export function PackagingForm({
 }) {
   const [state, formAction, pending] = useFlashActionState<ActionState, FormData>(createPackagingIssue, undefined);
   const [department, setDepartment] = useState("");
+  const today = todayIst();
+  const [dates, setDates] = useState<PackingDates>({ start: "", end: "", issue: today });
   const storeOrRnd = isStoreOrRnd(department);
   const production = department === "production";
   const multiLine = storeOrRnd || production;
+  // Production has no packing, so only its issue date is checked.
+  const wrong = packingDateErrors(storeOrRnd ? dates : { start: "", end: "", issue: dates.issue }, today);
+  const datesWrong = Object.keys(wrong).length > 0;
 
   return (
     <form action={formAction} className={`flex flex-col gap-4 ${multiLine ? "max-w-6xl" : "max-w-xl"}`}>
@@ -40,16 +78,7 @@ export function PackagingForm({
           never repeated here at the top. */}
       {state?.error && !state.lineErrors && <p className="text-sm text-red">{state.error}</p>}
 
-      <div className="grid grid-cols-2 gap-4">
-        <Field
-          label={multiLine ? "Issue date (all lines)" : "Issue date"}
-          htmlFor="issue_date"
-          required
-          hint="Today by default; not a future day."
-          more="The day this issue was made. An earlier day is fine, but not before the batch was approved by QC."
-        >
-          <DateInput id="issue_date" name="issue_date" defaultValue={todayIst()} max={todayIst()} required />
-        </Field>
+      <div className={cn("grid items-start gap-4", storeOrRnd ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2")}>
         <Field label={multiLine ? "Department (all lines)" : "Department"} htmlFor="department" required>
           <Select
             id="department"
@@ -68,6 +97,23 @@ export function PackagingForm({
             ))}
           </Select>
         </Field>
+        {/* FB-0066 (picture approved 25 Dec 2026): packing can take several days; the issue may be later. */}
+        {storeOrRnd && (
+          <>
+            <DateField id="packing_start" label="Packing start" hint="The day packing began." value={dates.start} error={wrong.start} today={today} onChange={(start) => setDates((d) => ({ ...d, start }))} />
+            <DateField id="packing_end" label="Packing end" hint="Same day is fine." value={dates.end} error={wrong.end} today={today} onChange={(end) => setDates((d) => ({ ...d, end }))} />
+          </>
+        )}
+        <DateField
+          id="issue_date"
+          label="Issue date"
+          hint="Today by default; not a future day."
+          more="The day this issue was made. An earlier day is fine, but not before the batch was approved by QC."
+          value={dates.issue}
+          error={wrong.issue}
+          today={today}
+          onChange={(issue) => setDates((d) => ({ ...d, issue }))}
+        />
         {/* Transaction type removed (Ravi, 29 Sept 2026): every packaging
             issue is a Pack — Repack/Unpack took stock out instead of putting
             it back (accuracy audit ACC-05). */}
@@ -95,7 +141,7 @@ export function PackagingForm({
                   question={`Save ${n === 1 ? "this issue" : `these ${n} issues`}? The stock moves at once, and a saved issue can't be edited or undone.`}
                   yesLabel="Yes, save"
                   pending={pending}
-                  disabled={blocked || fpBatches.length === 0}
+                  disabled={blocked || datesWrong || fpBatches.length === 0}
                 />
               </div>
             )}
@@ -127,7 +173,7 @@ export function PackagingForm({
                   question={`Save ${n === 1 ? "this issue" : `these ${n} issues`}? The stock moves at once, and a saved issue can't be edited or undone.`}
                   yesLabel="Yes, save"
                   pending={pending}
-                  disabled={blocked || fpBatches.length === 0}
+                  disabled={blocked || datesWrong || fpBatches.length === 0}
                 />
               </div>
             )}

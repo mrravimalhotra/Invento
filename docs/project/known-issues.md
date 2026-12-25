@@ -934,3 +934,11 @@ Ravi ran `/code-review high` on the P6-01 commit (`a94fcfa`) and asked to fix al
 - Amber reminder, not a block, when a typed quantity is below the unit count.
 - Why editable: in the 24 issues to date, 40 of 62 material quantities equalled the unit count and 22 were higher (most often shrinks).
 - Checks: type-check, lint, 64 unit tests (3 new), build, and a browser check of the real form including what it sends on save. Live check: E102.
+
+## Pass 137 — Packing start and packing end (25 Dec 2026, migration 0129; FB-0066)
+
+- The ticket's "Start Date and Issue Date" was first read as a From / To filter. Ravi explained: packing has a start and an end and can take several days; the issue to Store or R&D can be on a later date. Choice A (dates only) approved with a picture.
+- New issue (Store, R&D) has Packing start and Packing end, both required; list column, phone card, Excel and PDF show them. Older issues show "Not recorded".
+- Not changed: stock moves on the day of saving, and packs are made and issued in one save, so packed stock still shows zero. Choice B (pack first, issue later) is on hold.
+- Not checked: packing start may be earlier than the batch's QC approval date (only the issue date is checked against it). Open question for Ravi.
+- Checks: type-check, lint, 66 unit tests (2 new), all database suites (new: pd129, 22), build, and a browser check of the form, list and PDF. Live check: E103.

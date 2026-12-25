@@ -244,6 +244,7 @@ Earlier note (29 Sept 2026): everything else in this section is finished. Part A
 | E100 | Item Master opens on Raw material (Pass 134, FB-0062) | (1) Item Master opens on Raw material, and All is the last tab. (2) Click the low stock alert at the top: it opens the All tab. | Open |
 | E101 | Packaging list redesign (Pass 135, FB-0066) | (1) Packaging shows the product name beside each code. (2) Set From and To: only issues in that period stay, and the PDF has the same rows. (3) On a phone each issue is a card. | Open |
 | E102 | New packaging issue: automatic count (Pass 136, FB-0066) | Packaging → New issue → Store: enter a unit count and choose a material. The quantity fills in; type another figure, change the unit count, and your figure stays. | Open |
+| E103 | Packing start and packing end (Pass 137, FB-0066, migration 0129) | Packaging → New issue → Store: set Packing end before Packing start. A red message appears and Save is greyed out. Save a correct one: the list shows its packing dates. | Open |
 
 ### F. Scan findings (full-app scan, started 10 Oct 2026; added at the end of each phase)
 
@@ -637,7 +638,7 @@ Status column: **Built** means the fix is in the code and was recorded as live. 
 | FB-0063 | Raw and packing stock with price; start and end date filter | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0064 | Inventory Ledger: separate raw, packing and finished | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0065 | Asks for a meeting on the ledger and stock statement | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
-| FB-0066 | Packaging: date filter, product name, automatic unit count | **All three parts built 25 Dec 2026 (live checks E101, E102). Implemented on the screen 25 Dec 2026.** | 22 Dec |
+| FB-0066 | Packaging: packing dates, date filter, product name, automatic unit count | **All built 25 Dec 2026 (live checks E101 to E103); the packing dates came later the same day.** Implemented on the screen; its note does not mention the packing dates yet. On hold: pack first, issue later (choice B) | 22 Dec |
 | FB-0067 | COA template for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0068 | QC quantity for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0069 | Wastage for packing material (already works; to be clarified) | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |

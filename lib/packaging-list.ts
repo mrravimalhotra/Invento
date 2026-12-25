@@ -71,3 +71,27 @@ export function belowUnitCount(m: MaterialEntry, unitCount: string): boolean {
   const q = Number(m.quantity);
   return !m.auto && m.itemId !== "" && isCounted(m.unit) && q > 0 && q < Number(unitCount);
 }
+
+// FB-0066 (25 Dec 2026): packing can take several days and the issue may be later still, so the
+// dates run start <= end <= issue date <= today. One message per date to correct; empty dates
+// are left to the "required" check. The form and the server action share this rule.
+export type PackingDates = { start: string; end: string; issue: string };
+
+export function packingDateErrors({ start, end, issue }: PackingDates, today: string): Partial<PackingDates> {
+  const errors: Partial<PackingDates> = {};
+  if (start > today) errors.start = "Packing start cannot be in the future.";
+  if (end > today) errors.end = "Packing end cannot be in the future.";
+  else if (start && end && end < start) errors.end = "Packing end is before packing start.";
+  if (issue > today) errors.issue = "Issue date cannot be in the future.";
+  else if (issue && end && issue < end) errors.issue = "Issue date is before packing end.";
+  else if (issue && start && issue < start) errors.issue = "Issue date is before packing start.";
+  return errors;
+}
+
+// The "Packing dates" text of the list: one date when packing took a single day.
+export function packingDatesText(r: { department: string; packing_start: string | null; packing_end: string | null }): string {
+  if (r.department === "production") return "—";
+  if (!r.packing_start || !r.packing_end) return "Not recorded";
+  const start = formatDate(r.packing_start);
+  return r.packing_start === r.packing_end ? start : `${start} to ${formatDate(r.packing_end)}`;
+}

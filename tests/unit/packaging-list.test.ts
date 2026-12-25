@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeFilterCount, belowUnitCount, chooseMaterial, materialQuantity, extraUsed, filterText, matchesFilters, NO_FILTERS, packedText } from "../../lib/packaging-list";
+import { activeFilterCount, belowUnitCount, chooseMaterial, materialQuantity, extraUsed, filterText, matchesFilters, NO_FILTERS, packedText, packingDateErrors, packingDatesText } from "../../lib/packaging-list";
 
 const row = { issue_date: "2026-11-25", department: "store" };
 
@@ -62,4 +62,24 @@ test("the reminder for a typed quantity below the unit count", () => {
   assert.equal(belowUnitCount({ ...typed, unit: "g" }, "30"), false);
   assert.equal(belowUnitCount({ ...typed, auto: true }, "30"), false);
   assert.equal(belowUnitCount(typed, ""), false);
+});
+
+test("packing dates run start, end, issue, and none is in the future", () => {
+  const today = "2026-12-18";
+  const check = (start: string, end: string, issue: string) => packingDateErrors({ start, end, issue }, today);
+  assert.deepEqual(check("2026-12-14", "2026-12-16", "2026-12-18"), {});
+  assert.deepEqual(check("2026-12-18", "2026-12-18", "2026-12-18"), {});
+  assert.deepEqual(check("", "", "2026-12-18"), {});
+  assert.deepEqual(check("2026-12-14", "2026-12-12", "2026-12-18"), { end: "Packing end is before packing start." });
+  assert.deepEqual(check("2026-12-14", "2026-12-16", "2026-12-15"), { issue: "Issue date is before packing end." });
+  assert.deepEqual(check("2026-12-14", "", "2026-12-13"), { issue: "Issue date is before packing start." });
+  assert.deepEqual(Object.keys(check("2026-12-19", "2026-12-19", "2026-12-19")), ["start", "end", "issue"]);
+});
+
+test("packing dates on the list", () => {
+  const r = { department: "store", packing_start: "2026-12-14", packing_end: "2026-12-16" };
+  assert.equal(packingDatesText(r), "14-12-2026 to 16-12-2026");
+  assert.equal(packingDatesText({ ...r, packing_end: "2026-12-14" }), "14-12-2026");
+  assert.equal(packingDatesText({ ...r, packing_start: null, packing_end: null }), "Not recorded");
+  assert.equal(packingDatesText({ department: "production", packing_start: null, packing_end: null }), "\u2014");
 });

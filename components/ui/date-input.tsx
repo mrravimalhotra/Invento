@@ -24,6 +24,7 @@ export function DateInput({
   required,
   disabled,
   className,
+  invalid,
 }: {
   id?: string;
   name?: string;
@@ -35,6 +36,8 @@ export function DateInput({
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  /** Red outline, when the form shows its own message under the box. */
+  invalid?: boolean;
 }) {
   const textRef = useRef<HTMLInputElement>(null);
   const nativeRef = useRef<HTMLInputElement>(null);
@@ -83,7 +86,8 @@ export function DateInput({
         value={text}
         disabled={disabled}
         aria-required={required || undefined}
-        className="pr-9"
+        aria-invalid={invalid || undefined}
+        className={cn("pr-9", invalid && "border-red ring-1 ring-red focus:border-red focus:ring-red")}
         onChange={(e) => {
           const t = e.target.value;
           setText(t);

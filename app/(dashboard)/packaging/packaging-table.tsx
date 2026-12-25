@@ -18,6 +18,7 @@ import {
   matchesFilters,
   NO_FILTERS,
   packedText,
+  packingDatesText,
 } from "@/lib/packaging-list";
 import {
   materialsSummary,
@@ -38,6 +39,9 @@ export type PackagingRow = {
   department: string;
   created_at: string;
   issue_date: string;
+  // FB-0066: empty for Production and for issues saved before 25 Dec 2026.
+  packing_start: string | null;
+  packing_end: string | null;
   finished_product_batches: {
     batch_number: string;
     short_batch_no: string | null;
@@ -104,6 +108,10 @@ function Packed({ r }: { r: PackagingRow }) {
   );
 }
 
+function PackingDates({ r }: { r: PackagingRow }) {
+  return <span className={cn("text-[13px]", !r.packing_start && "text-muted")}>{packingDatesText(r)}</span>;
+}
+
 function Department({ r }: { r: PackagingRow }) {
   return (
     <span
@@ -132,7 +140,7 @@ function Materials({ r }: { r: PackagingRow }) {
   }
   if (!r.packaging_issue_items?.length) return <>—</>;
   return (
-    <ul className="text-[13px] md:min-w-64">
+    <ul className="text-[13px] md:min-w-52">
       {r.packaging_issue_items.map((m, i) => {
         const extra = extraUsed(m.quantity, m.unit, r.unit_count);
         return (
@@ -204,7 +212,7 @@ export function PackagingTable({
       accessor: (r) => (
         <div className="whitespace-nowrap">
           <p className="text-[15px] font-medium">{r.code}</p>
-          <p className="text-[13px] text-muted">{formatDate(r.issue_date)}</p>
+          <p className="text-[13px] text-muted">Issued {formatDate(r.issue_date)}</p>
         </div>
       ),
       searchValue: (r) => r.code,
@@ -215,6 +223,11 @@ export function PackagingTable({
       accessor: (r) => <Packed r={r} />,
       sortValue: (r) => Number(r.unit_count),
       searchValue: (r) => r.pack_size,
+    },
+    {
+      header: "Packing dates",
+      accessor: (r) => <PackingDates r={r} />,
+      sortValue: (r) => r.packing_start ?? "",
     },
     { header: "For", accessor: (r) => <Department r={r} />, sortValue: (r) => DEPARTMENT_LABELS[r.department] ?? r.department },
     {
@@ -264,6 +277,8 @@ export function PackagingTable({
       { header: "Packaging materials", value: (r) => (r.packaging_issue_items?.length ? materialsSummary(r.packaging_issue_items) : "") },
       { header: "RM-FP item code", value: (r) => (r.production_issue_batches?.length ? rmFpItemCodesText(r.production_issue_batches) : "") },
       { header: "RM-FP batch", value: (r) => (r.production_issue_batches?.length ? rmFpBatchesText(r.production_issue_batches) : "") },
+      { header: "Packing start", type: "date", value: (r) => r.packing_start },
+      { header: "Packing end", type: "date", value: (r) => r.packing_end },
       { header: "Issue date", type: "date", value: (r) => r.issue_date },
       { header: "Status", value: (r) => (r.voided_at ? `Void (${formatDate(r.voided_at)}): ${r.void_reason ?? ""}` : "") },
     ],
@@ -363,7 +378,7 @@ export function PackagingTable({
         <div>
           <div className="flex items-start justify-between gap-3">
             <p className="text-[15px] font-medium">{r.code}</p>
-            <p className="text-[13px] text-muted">{formatDate(r.issue_date)}</p>
+            <p className="text-[13px] text-muted">Issued {formatDate(r.issue_date)}</p>
           </div>
           <div className="mt-2 flex items-start justify-between gap-3">
             <Product r={r} />
@@ -377,6 +392,11 @@ export function PackagingTable({
             <Packed r={r} />
             {voidButton(r)}
           </div>
+          {r.department !== "production" && (
+            <p className="mb-2 text-[13px] text-muted">
+              Packing dates: <PackingDates r={r} />
+            </p>
+          )}
           <div className="border-t border-border pt-2">
             <Materials r={r} />
           </div>

@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { friendlyDbError } from "@/lib/db-errors";
 import { reasonError } from "@/lib/qc-results";
 import { todayIst } from "@/lib/utils";
+import { packingDateErrors, type PackingDates } from "@/lib/packaging-list";
 import { beforeDateError, istDay } from "@/lib/date-rules";
 
 // lineErrors (FB-0052): a message that belongs to one line of the Store/R&D
@@ -217,7 +218,18 @@ export async function createPackagingIssue(_prev: ActionState, formData: FormDat
 
   // FB-0052: Store/R&D save one or more lines (each its own batch, pack
   // size, unit count and materials). Production keeps its single-entry flow.
-  if (department === "store" || department === "rnd") return createStoreRndIssues(formData, department, issueDate);
+  if (department === "store" || department === "rnd") {
+    // FB-0066: packing start and end, in order and not after the issue date (0129 checks again).
+    const start = String(formData.get("packing_start") || "").trim();
+    const end = String(formData.get("packing_end") || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return { error: "Enter the packing start." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return { error: "Enter the packing end." };
+    const dates = { start, end, issue: issueDate };
+    const wrong = packingDateErrors(dates, todayIst());
+    const message = wrong.start ?? wrong.end ?? wrong.issue;
+    if (message) return { error: message };
+    return createStoreRndIssues(formData, department, dates);
+  }
   return createProductionIssues(formData, issueDate);
 }
 
@@ -237,11 +249,11 @@ function placeUnderLine(result: ActionState): ActionState {
   return result;
 }
 
-async function createStoreRndIssues(formData: FormData, department: string, issueDate: string): Promise<ActionState> {
-  return placeUnderLine(await saveStoreRndIssues(formData, department, issueDate));
+async function createStoreRndIssues(formData: FormData, department: string, dates: PackingDates): Promise<ActionState> {
+  return placeUnderLine(await saveStoreRndIssues(formData, department, dates));
 }
 
-async function saveStoreRndIssues(formData: FormData, department: string, issueDate: string): Promise<ActionState> {
+async function saveStoreRndIssues(formData: FormData, department: string, dates: PackingDates): Promise<ActionState> {
   const count = Number(formData.get("pl_count") || 0);
   if (!Number.isInteger(count) || count < 1) return { error: "Add at least one line." };
   if (count > MAX_LINES) return { error: `A packaging issue can have at most ${MAX_LINES} lines.` };
@@ -296,7 +308,7 @@ async function saveStoreRndIssues(formData: FormData, department: string, issueD
 
   // Check each distinct batch once, and name the first line that uses a bad one.
   const batchIds = [...new Set(lines.map((l) => l.batchId))];
-  const resolved = await Promise.all(batchIds.map((id) => resolveFpBatch(supabase, id, issueDate)));
+  const resolved = await Promise.all(batchIds.map((id) => resolveFpBatch(supabase, id, dates.issue)));
   const byBatch = new Map<string, ResolvedBatch | { error: string }>(batchIds.map((id, k) => [id, resolved[k]]));
 
   const rpcLines = [];
@@ -332,7 +344,7 @@ async function saveStoreRndIssues(formData: FormData, department: string, issueD
   // ACC-12 / FB-0052: every line and its materials are saved in ONE
   // database transaction — all or nothing. Every issue is a Pack (ACC-05).
   const { data: codes, error } = await supabase.rpc("create_packaging_issues", {
-    p_header: { issue_date: issueDate, department },
+    p_header: { issue_date: dates.issue, packing_start: dates.start, packing_end: dates.end, department },
     p_lines: rpcLines,
   });
   if (error)

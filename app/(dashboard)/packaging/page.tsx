@@ -23,7 +23,7 @@ export default async function PackagingListPage({
     supabase
       .from("packaging_issues")
       .select(
-        "id, code, pack_size, unit_count, department, created_at, issue_date, fp_qty_consumed, voided_fp_qty, voided_at, voided_by, void_reason, finished_product_batches(batch_number, short_batch_no, is_legacy, mfr_definitions(items(item_code, name, unit))), packaging_issue_items(quantity, unit, items(name, item_code)), production_issue_batches(batch_number, quantity, unit, active, items(item_code))"
+        "id, code, pack_size, unit_count, department, created_at, issue_date, packing_start, packing_end, fp_qty_consumed, voided_fp_qty, voided_at, voided_by, void_reason, finished_product_batches(batch_number, short_batch_no, is_legacy, mfr_definitions(items(item_code, name, unit))), packaging_issue_items(quantity, unit, items(name, item_code)), production_issue_batches(batch_number, quantity, unit, active, items(item_code))"
       )
       .order("issue_date", { ascending: false })
       .order("created_at", { ascending: false })
