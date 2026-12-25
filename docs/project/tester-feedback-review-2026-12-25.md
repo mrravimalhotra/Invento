@@ -34,7 +34,7 @@
 
 ## 2a. Decisions
 
-- **FB-0062 (25 Dec 2026):** keep every tab; open on Raw material and move All to the end. Built the same day (known-issues Pass 134). This replaces the "hide the two tabs" suggestion below.
+- **FB-0062 (25 Dec 2026):** keep every tab; open on Raw material and move All to the end. Built the same day (known-issues Pass 134). Marked Implemented the same day by a second one-time write that Ravi approved, for this ticket only. This replaces the "hide the two tabs" suggestion below.
 
 ## 3. Proposal
 
