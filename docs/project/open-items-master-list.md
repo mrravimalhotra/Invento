@@ -637,7 +637,7 @@ Status column: **Built** means the fix is in the code and was recorded as live. 
 | FB-0063 | Raw and packing stock with price; start and end date filter | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0064 | Inventory Ledger: separate raw, packing and finished | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0065 | Asks for a meeting on the ledger and stock statement | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
-| FB-0066 | Packaging: date filter, product name, automatic unit count | **All three parts built 25 Dec 2026 (live checks E101, E102).** Awaiting review on the screen | 22 Dec |
+| FB-0066 | Packaging: date filter, product name, automatic unit count | **All three parts built 25 Dec 2026 (live checks E101, E102). Implemented on the screen 25 Dec 2026.** | 22 Dec |
 | FB-0067 | COA template for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0068 | QC quantity for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0069 | Wastage for packing material (already works; to be clarified) | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
