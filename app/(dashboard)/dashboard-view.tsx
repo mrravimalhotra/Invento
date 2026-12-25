@@ -134,7 +134,7 @@ export function DashboardView({ data, tasks }: { data: DashboardData; tasks?: Re
               <CardHeader title={`Low stock (${lowStock.length})`} />
               <CardBody className="flex flex-col gap-2">
                 {lowStock.slice(0, 8).map((it) => (
-                  <Link key={it.id} href="/items" className="flex items-center gap-2 text-sm hover:underline">
+                  <Link key={it.id} href="/items?category=all" className="flex items-center gap-2 text-sm hover:underline">
                     <TriangleAlert className="h-3.5 w-3.5 text-amber shrink-0" />
                     {it.name} ({it.item_code}) —{" "}
                     {it.usable !== null

@@ -1,6 +1,6 @@
 # Tester feedback review, 25 Dec 2026
 
-**Analysis and proposal only for the new tickets; nothing has been built.** Read from the live database with read-only queries: 60 tickets in all (40 Implemented, 4 Rejected, 16 Awaiting review; after the closures in section 2: 43, 4 and 13). Nine are new (FB-0062 to FB-0070, all from Namrata Gaikwad, 22 Dec 2026).
+**Analysis and proposal; decisions and builds since then are in section 2a.** Read from the live database with read-only queries: 60 tickets in all (40 Implemented, 4 Rejected, 16 Awaiting review; after the closures in section 2: 43, 4 and 13). Nine are new (FB-0062 to FB-0070, all from Namrata Gaikwad, 22 Dec 2026).
 
 "Checked" means compared with the code on `main` (`c9324b1`) and the live records (migrations 0001 to 0128).
 
@@ -31,6 +31,10 @@
 | FB-0036, FB-0038 | On hold (Ravi). Not reviewed |
 
 **How they were closed:** Ravi approved a one-time write to the live database for these three tickets only (status, category, note, closing date). It was made with the Supabase access token at 13:22 IST on 25 Dec 2026, not through the app, so it is not recorded under a user's name. All other live access stays read-only.
+
+## 2a. Decisions
+
+- **FB-0062 (25 Dec 2026):** keep every tab; open on Raw material and move All to the end. Built the same day (known-issues Pass 134). This replaces the "hide the two tabs" suggestion below.
 
 ## 3. Proposal
 

@@ -6,6 +6,7 @@ simplification).
 
 > **Current behaviour (read this first; the sections below are a dated history).**
 > - Item Master holds **raw material and packaging** items only. Finished Product items are created by approving an MFR; the New Item form refuses that category. Codes are generated (raw material `RM-001`, packaging `PKG-00001`, finished product `FP-00001`; opening-stock items `LEG-`) and a next-code preview is shown. Item type and Unit are mandatory for raw material, Unit for packaging.
+> - The list opens on the **Raw material** tab; **All** is the last tab (FB-0062, 25 Dec 2026). Low stock alerts open the All tab.
 > - The item form no longer has default QC/Stability/R&D quantities or a default sample unit (they are entered on the purchase line); the Low stock threshold is in the main fields.
 > - Low stock compares the threshold with **usable** stock for raw material.
 > - A raw-material item can carry one COA template (optional at creation, needed before a COA is issued).

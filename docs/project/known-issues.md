@@ -911,3 +911,10 @@ Ravi ran `/code-review high` on the P6-01 commit (`a94fcfa`) and asked to fix al
 - Only POs (30d) and three charts (inventory movement, purchase value, finished batches) cover the last 30 days; the other summary cards and "QC by status" are all-time totals.
 - The subtitle now reads "What needs attention today, current totals, and the last 30 days of activity."
 - Checks: type-check, 56 unit tests. Live check: none beyond reading the Dashboard subtitle.
+
+## Pass 134 — Item Master opens on Raw material (25 Dec 2026, no migration; FB-0062)
+
+- Namrata asked for only the raw and packing material tabs. Ravi's decision: keep every tab, open on **Raw material**, and move **All** to the end.
+- `/items` now shows Raw material; All is `/items?category=all`. An unknown tab in the address also falls back to Raw material.
+- The low stock alert in the top bar and the Dashboard low stock list open the All tab, so a packaging item in an alert is not hidden.
+- Live check: E100.

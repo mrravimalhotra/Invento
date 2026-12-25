@@ -64,7 +64,7 @@ async function LowStockBanner() {
 
   return (
     <Link
-      href="/items"
+      href="/items?category=all"
       className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-bg px-3 py-1 text-xs font-medium text-amber hover:opacity-80"
     >
       <TriangleAlert className="h-3.5 w-3.5" />

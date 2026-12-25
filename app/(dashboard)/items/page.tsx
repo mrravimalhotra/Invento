@@ -28,12 +28,23 @@ type UsableQueryRow = { item_id: string; usable: string | number };
 type CoaTemplateQueryRow = { item_id: string | null; mfr_definition_id: string | null };
 type MfrLinkQueryRow = { id: string; finished_product_item_id: string | null };
 
+// FB-0062: the page opens on Raw material; All is the last tab (/items?category=all).
+const TABS = [
+  { key: "raw", label: "Raw material" },
+  { key: "packaging", label: "Packaging" },
+  { key: "processed", label: "Finished product" },
+  { key: "packaged_fp", label: "Packaged finished product" },
+  { key: "all", label: "All" },
+];
+const DEFAULT_TAB = "raw";
+
 export default async function ItemsPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
+  const active = category && TABS.some((t) => t.key === category) ? category : DEFAULT_TAB;
   const [user, supabase] = await Promise.all([getCurrentUser(), createClient()]);
 
   // FB-0006: sort newest-first by created_at rather than alphabetically by
@@ -59,7 +70,7 @@ export default async function ItemsPage({
         .order("created_at", { ascending: false })
         .order("id", { ascending: true }) // ACC-07: unique tiebreaker so pages never overlap or skip
         .range(from, to);
-      if (category && category !== "all") query = query.eq("category", category);
+      if (active !== "all") query = query.eq("category", active);
       return query.returns<ItemQueryRow[]>();
     }),
     fetchAllRows<BalanceQueryRow>((from, to) =>
@@ -137,15 +148,6 @@ export default async function ItemsPage({
 
   const canCreate = canWrite(user?.roles ?? [], "items");
 
-  const tabs = [
-    { key: "all", label: "All" },
-    { key: "raw", label: "Raw material" },
-    { key: "packaging", label: "Packaging" },
-    { key: "processed", label: "Finished product" },
-    { key: "packaged_fp", label: "Packaged finished product" },
-  ];
-  const active = category && tabs.some((t) => t.key === category) ? category : "all";
-
   return (
     <div>
       <PageHeader
@@ -155,10 +157,10 @@ export default async function ItemsPage({
       />
       <LoadWarning errors={[itemsError, balancesError, usablesError, coaError, mfrError]} what="the item list" />
       <div className="mb-4 flex gap-1.5">
-        {tabs.map((t) => (
+        {TABS.map((t) => (
           <Link
             key={t.key}
-            href={t.key === "all" ? "/items" : `/items?category=${t.key}`}
+            href={t.key === DEFAULT_TAB ? "/items" : `/items?category=${t.key}`}
             className={cn(
               "rounded-full px-3 py-1.5 text-sm font-medium",
               active === t.key ? "bg-brand text-white" : "bg-black/5 text-muted hover:bg-black/10"
