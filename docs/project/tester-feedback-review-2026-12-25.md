@@ -1,6 +1,6 @@
 # Tester feedback review, 25 Dec 2026
 
-**Analysis and proposal only. Nothing has been built or changed.** Read from the live database with read-only queries: 60 tickets in all (40 Implemented, 4 Rejected, 16 Awaiting review). Nine are new (FB-0062 to FB-0070, all from Namrata Gaikwad, 22 Dec 2026).
+**Analysis and proposal only for the new tickets; nothing has been built.** Read from the live database with read-only queries: 60 tickets in all (40 Implemented, 4 Rejected, 16 Awaiting review; after the closures in section 2: 43, 4 and 13). Nine are new (FB-0062 to FB-0070, all from Namrata Gaikwad, 22 Dec 2026).
 
 "Checked" means compared with the code on `main` (`c9324b1`) and the live records (migrations 0001 to 0128).
 
@@ -24,11 +24,13 @@
 
 | Ticket | Position |
 |---|---|
-| FB-0049, FB-0056 | Built 10 Oct 2026. Ravi to mark Implemented |
-| FB-0057 | Built 5 Oct 2026. Live record confirms it: the 4.85 kg left of Kulith RM-00009-02/26 was taken out of stock on 6 Oct. Ravi to mark Implemented |
+| FB-0049, FB-0056 | Built 10 Oct 2026. Marked Implemented 25 Dec 2026 |
+| FB-0057 | Built 5 Oct 2026. Live record confirms it: the 4.85 kg left of Kulith RM-00009-02/26 was taken out of stock on 6 Oct. Marked Implemented 25 Dec 2026 |
 | FB-0048 | Not built (B33). Decision: single label as a choice, or instead of the sheet of six |
 | FB-0060 | Not built (B44). Decision: reminder only, or a recorded and signed result |
 | FB-0036, FB-0038 | On hold (Ravi). Not reviewed |
+
+**How they were closed:** Ravi approved a one-time write to the live database for these three tickets only (status, category, note, closing date). It was made with the Supabase access token at 13:22 IST on 25 Dec 2026, not through the app, so it is not recorded under a user's name. All other live access stays read-only.
 
 ## 3. Proposal
 
