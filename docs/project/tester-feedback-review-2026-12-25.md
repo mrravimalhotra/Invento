@@ -37,7 +37,7 @@
 - **FB-0062 (25 Dec 2026):** keep every tab; open on Raw material and move All to the end. Built the same day (known-issues Pass 134). Marked Implemented the same day by a second one-time write that Ravi approved, for this ticket only. This replaces the "hide the two tabs" suggestion below.
 - **FB-0066 a and b (25 Dec 2026):** Packaging list redesigned to Ravi's approved picture (version 3), with the product name and a From / To filter on issue date. Built the same day (Pass 135).
 - **FB-0066 c (25 Dec 2026):** the quantity fills in from the unit count and stays editable, with a reminder when a typed figure is lower. Built the same day (Pass 136). FB-0066 was then marked Implemented by a one-time write that Ravi approved, for this ticket only.
-- **FB-0066, packing dates (25 Dec 2026):** Ravi explained that packing has a start and an end date, and the issue date can be later. Choice A, dates only, built the same day (Pass 137, migration 0129). Choice B, pack first and issue later, is on hold.
+- **FB-0066, packing dates (25 Dec 2026):** Ravi explained that packing has a start and an end date, and the issue date can be later. Choice A, dates only, built the same day (Pass 137, migration 0129). Choice B, pack first and issue later, is on hold. The ticket note was then corrected by a one-time write that Ravi approved, for this ticket only.
 
 ## 3. Proposal
 
