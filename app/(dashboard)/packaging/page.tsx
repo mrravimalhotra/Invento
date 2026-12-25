@@ -8,9 +8,11 @@ import { LoadWarning } from "@/components/ui/load-warning";
 export default async function PackagingListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ created?: string; codes?: string }>;
+  searchParams: Promise<{ created?: string; codes?: string; issue?: string }>;
 }) {
-  const { created, codes } = await searchParams;
+  const { created, codes, issue } = await searchParams;
+  // FB-0064: the Ledger links to one issue.
+  const oneIssue = /^PKG-\d+$/.test(issue ?? "") ? issue : undefined;
   // FB-0052: a save can create several issues; show how many and their codes.
   const createdCount = /^\d{1,3}$/.test(created ?? "") ? Number(created) : 0;
   const createdCodes = (codes ?? "").split(",").filter((c) => /^PKG-\d+$/.test(c));
@@ -44,7 +46,9 @@ export default async function PackagingListPage({
 
   return (
     <PackagingTable
+      key={oneIssue}
       rows={rows}
+      initialQuery={oneIssue}
       canVoid={canVoid}
       canCreate={canCreate}
       notice={

@@ -118,7 +118,7 @@ function Breakdown({ r }: { r: PositionRow }) {
   return <span className="text-xs text-muted">{parts.join(" · ")}</span>;
 }
 
-export function StockPositionTable({ rows }: { rows: PositionRow[] }) {
+export function StockPositionTable({ rows, title = "Stock Position" }: { rows: PositionRow[]; title?: string }) {
   const columns: Column<PositionRow>[] = [
     {
       header: "Item",
@@ -186,8 +186,8 @@ export function StockPositionTable({ rows }: { rows: PositionRow[] }) {
   // its own column (the screen shows them as one line of text), so the parts
   // can be summed and checked against On hand.
   const exportConfig: TableExport<PositionRow> = {
-    title: "Stock Position",
-    filename: "stock-position",
+    title,
+    filename: title.toLowerCase().replace(/[^a-z]+/g, "-"),
     formats: ["excel"],
     columns: [
       { header: "Item code", value: (r) => r.item_code },

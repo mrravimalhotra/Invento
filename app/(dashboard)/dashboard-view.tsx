@@ -143,7 +143,7 @@ export function DashboardView({ data, tasks }: { data: DashboardData; tasks?: Re
                   </Link>
                 ))}
                 {lowStock.length > 8 && (
-                  <Link href="/inventory/balance" className="text-xs font-medium text-brand hover:underline">
+                  <Link href="/inventory/balance?type=all" className="text-xs font-medium text-brand hover:underline">
                     + {lowStock.length - 8} more in Stock Position
                   </Link>
                 )}

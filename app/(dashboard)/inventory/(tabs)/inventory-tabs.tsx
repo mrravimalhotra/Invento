@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { parseStockType } from "@/lib/stock-types";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -15,8 +16,12 @@ const TABS = [
   { href: "/inventory/samples", label: "Retained Samples" },
 ];
 
+const TYPED = new Set(["/inventory", "/inventory/balance"]);
+
 export function InventoryTabs() {
   const pathname = usePathname();
+  // FB-0064: the chosen item type follows from the Ledger to Stock Position and back.
+  const type = parseStockType(useSearchParams().get("type") ?? undefined);
 
   return (
     <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
@@ -25,7 +30,7 @@ export function InventoryTabs() {
         return (
           <Link
             key={tab.href}
-            href={tab.href}
+            href={type && TYPED.has(tab.href) ? `${tab.href}?type=${type}` : tab.href}
             className={cn(
               "-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               active

@@ -393,8 +393,15 @@ A Draft order doesn't show anywhere else in the app: Quality Control's new-batch
 
 **What it's for:** The record of every stock movement in Invento: material in from Purchase, QC samples, material used for finished product, packaging issued and wastage. It also shows where stock stands: Stock Position (on hand now), RM Report As On Date (raw material stock today) and Stock Statement (opening and closing stock for a period). Everything here comes from other modules except wastage, which you record on this screen.
 
+**How to read the Ledger**
+1. Go to Procurement → Inventory Ledger. It opens on **Raw material**. Use the buttons to see **Packaging**, **Finished product** or **All**.
+2. Each line shows the date, the item and its batch, the **Reason**, what was **Received** or **Issued**, and the **Item balance** after it. Click a batch or packing issue number under the reason to open it.
+3. Choose one item to see its stock card: **Opening**, **Received**, **Issued** and **Balance now**. Set From and To for a period. The totals leave out corrections (reopened purchases and voids), but every entry is still listed.
+4. Under **Finished product**, **Unpacked** shows product made but not yet packed. **Packed** shows the packs by product and pack size, with the batch, where each issue went (Store or R&D), its issue date and its packing dates. A void issue is marked and not counted.
+5. **Excel** downloads only what is shown.
+
 **How to check current stock on hand**
-1. Go to Procurement → Inventory Ledger and open the **Stock Position** tab.
+1. Go to Procurement → Inventory Ledger and open the **Stock Position** tab. Choose the item type with the buttons at the top.
 2. Each item shows its current on-hand quantity, with a red "Low stock" badge if it's fallen below that item's threshold, and a short breakdown line (e.g. Received / QC / Stability / R&D / FP use / Wastage) showing where the quantity came from or went. For raw materials, **Usable** shows how much production can actually use today, and **Not usable** shows the rest of what is on hand and why (awaiting QC, retest due, expired).
 3. Click an item's name to open its page: the full breakdown, its batches and a ledger of that item's movements.
 
@@ -406,10 +413,10 @@ A Draft order doesn't show anywhere else in the app: Quality Control's new-batch
 **Fields you'll be asked for**
 - **Batch**: required. It ties the wastage to a specific received lot.
 - **Reason**: a short required note on why the material was wasted (spillage, damage, expiry, etc.).
-- **Running balance** (Ledger tab column): the item's stock after that row's movement, so you can follow the balance line by line.
+- **Item balance** (Ledger tab column): the item's stock after that row's movement, so you can follow the balance line by line.
 
 **How it connects to the rest of the app**
-This module follows everything else. Submitting a purchase order creates the Stock In rows here, starting a QC check creates the sample Stock Out rows, and Finished Product and Packaging add their own rows when batches are made or issued. Wastage is the only entry you create here. The RM Report As On Date, the Ledger and Stock Position show batches from **submitted** purchase orders only; a Draft order's stock doesn't appear.
+This module follows everything else. Submitting a purchase order creates the Purchase entries here, starting a QC check creates the sample entries, and Finished Product and Packaging add their own rows when batches are made or issued. Wastage is the only entry you create here. The RM Report As On Date, the Ledger and Stock Position show batches from **submitted** purchase orders only; a Draft order's stock doesn't appear.
 
 **RM Report**
 Open the **RM Report** tab for a batch-by-batch list of raw material. **PQTY** is the quantity purchased, **SQTY** the samples taken (QC, stability and R&D) and **QTY** the stock left today. Rejected batches are not listed (see Rejected Materials). For stock on a past date use the Stock Statement tab.
@@ -433,8 +440,8 @@ Open the **Batch Trace** tab to follow one batch for a recall or an inspection. 
 - **Went to** lists where it went: the finished product batches that used it, their QC records and COA, each packaging issue (Store, R&D or Production) and the packing material used, and any samples held, wastage or quantity QC rejected.
 - The strip at the top shows how many finished product batches were reached, the packs issued per department, and what is still in stock. Click **Trace this** on any batch to follow that one instead. **Excel** and **PDF** export the whole trace.
 
-**Stock In / Stock Out**
-The ledger's Event column shows **Stock In** when stock is added (receipts, batch yields), **Stock Out** when stock is taken (samples, production use, issues), and **Wastage** when it is written off.
+**Received / Issued**
+In the Ledger, **Received** is stock added (purchases, batches made) and **Issued** is stock taken (samples, production use, packing, wastage).
 
 **Good to know**
 - The Ledger tab shows the 1,000 most recent events. To find something older, use the item, reason and date filters.

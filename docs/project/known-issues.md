@@ -942,3 +942,14 @@ Ravi ran `/code-review high` on the P6-01 commit (`a94fcfa`) and asked to fix al
 - Not changed: stock moves on the day of saving, and packs are made and issued in one save, so packed stock still shows zero. Choice B (pack first, issue later) is on hold.
 - Not checked: packing start may be earlier than the batch's QC approval date (only the issue date is checked against it). Open question for Ravi.
 - Checks: type-check, lint, 66 unit tests (2 new), all database suites (new: pd129, 22), build, and a browser check of the form, list and PDF. Live check: E103.
+
+## Pass 138 — Inventory Ledger split by item type (25 Dec 2026, no migration; FB-0064 step 1)
+
+- Built to Ravi's approved pictures. Ledger and Stock Position have type buttons (Raw material, Packaging, Finished product, All) and open on Raw material. The chosen type follows between the two; low stock links and the page after recording wastage open All.
+- Ledger columns are now Date, Item, Reason, Received, Issued and Item balance, then Department and By. Reasons are plain words with a link to the finished product batch or packing issue. Corrections say so (Void, Purchase reopened).
+- One item chosen shows a stock card: Opening, Received, Issued and Balance now (Closing with a To date). Corrections are taken off the column they correct, so a purchase saved twice counts once.
+- Finished product has Unpacked (the bulk register) and Packed (from the packing issues, by product and pack size, with where and when each was issued). Packed has no balance because packs are made and issued in one save.
+- The Reason filter offers only reasons the chosen type can have; every entry falls under exactly one. The address parameter changed from `reference_type` to `reason`.
+- `/packaging?issue=PKG-0024` opens the Packaging list on that issue.
+- No stock figure changed. Step 2, not built: the same buttons on Stock Statement, Expiry & Retest Ageing and Rejected Materials.
+- Checks: type-check, lint, 72 unit tests (6 new), build, and a browser check of the whole app on a local copy of the test data (counts and stock card totals compared with SQL; 1130 and 390 px). Live check: E104.

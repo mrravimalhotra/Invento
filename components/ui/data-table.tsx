@@ -20,6 +20,8 @@ export type Column<T> = {
   searchValue?: (row: T) => string;
   /** FB-0066: the heading is only read out by screen readers (a column of buttons). */
   hideHeader?: boolean;
+  /** A column of figures, lined up on the right. */
+  alignRight?: boolean;
 };
 
 type SortKey = string | number;
@@ -66,6 +68,8 @@ export function DataTable<T>({
   header,
   summary,
   card,
+  initialQuery = "",
+  compact = false,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -100,12 +104,16 @@ export function DataTable<T>({
   /** FB-0066: open layout. Draws the page header with the export buttons in it, then the filters,
    *  then the table in its own card (so do not wrap this table in a Card). */
   header?: (exportButtons: React.ReactNode) => React.ReactNode;
-  /** Open layout: the line above the table, from the rows that match. */
+  /** The line above the table, from the rows that match. */
   summary?: (matching: T[], total: number) => React.ReactNode;
+  /** Less space between columns, for a table with many of them. */
+  compact?: boolean;
+  /** The search box starts with this (a link to one record). */
+  initialQuery?: string;
   /** Open layout: one record as a card, shown on phones instead of the table. */
   card?: (row: T) => React.ReactNode;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [page, setPage] = useState(0);
   // Shared app-wide preference (lib/hooks/use-hide-legacy.ts) — also
@@ -343,6 +351,7 @@ export function DataTable<T>({
                   )}
     </>
   );
+  const cellX = compact ? "px-2.5 first:pl-4 last:pr-4" : "px-4";
   const table = (
     <>
       <div className="relative">
@@ -358,7 +367,7 @@ export function DataTable<T>({
                     key={c.header}
                     scope="col"
                     aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined}
-                    className={cn("px-4 py-2.5 whitespace-nowrap", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-[#fafafa]")}
+                    className={cn("py-2.5 whitespace-nowrap", cellX, c.alignRight && "text-right", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-[#fafafa]")}
                   >
                     {c.hideHeader ? (
                       <span className="sr-only">{c.header}</span>
@@ -401,7 +410,7 @@ export function DataTable<T>({
                 <Fragment key={i}>
                   <tr className={cn("border-b border-border last:border-0 hover:bg-black/[0.015]", rowClassName?.(row))}>
                     {columns.map((c, ci) => (
-                      <td key={c.header} className={cn("px-4 py-2.5 align-top", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-card")}>
+                      <td key={c.header} className={cn("py-2.5 align-top", cellX, c.alignRight && "text-right", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-card")}>
                         {c.accessor(row)}
                       </td>
                     ))}
@@ -514,6 +523,7 @@ export function DataTable<T>({
         {toggles}
         {exportButtons}
       </div>
+      {summary && rows.length > 0 && <p className="border-b border-border px-4 py-2 text-sm text-muted">{summary(filtered, rows.length)}</p>}
       {table}
       {pager}
     </div>

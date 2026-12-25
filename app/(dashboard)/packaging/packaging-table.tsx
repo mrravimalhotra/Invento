@@ -185,12 +185,14 @@ export function PackagingTable({
   canVoid = false,
   canCreate = false,
   notice,
+  initialQuery,
 }: {
   rows: PackagingRow[];
   canVoid?: boolean;
   canCreate?: boolean;
   /** Messages shown under the page title. */
   notice?: React.ReactNode;
+  initialQuery?: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const close = useCallback(() => setOpenId(null), []);
@@ -294,6 +296,7 @@ export function PackagingTable({
       columns={columns}
       rows={rows}
       searchPlaceholder="Code, product, batch or material"
+      initialQuery={initialQuery}
       emptyLabel="No packaging issues yet."
       emptyHint="Issues appear here once saved with New issue."
       isLegacy={(r) => isLegacyCode(r.finished_product_batches?.batch_number)}

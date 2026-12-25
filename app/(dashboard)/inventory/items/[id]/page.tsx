@@ -9,6 +9,7 @@ import { PurchaseBatchesTable, type PurchaseBatchRow } from "./purchase-batches-
 import { ProductionBatchesTable, type ProductionBatchRow } from "./production-batches-table";
 import { FpBatchesTable, type FpBatchRow } from "./fp-batches-table";
 import { InventoryLedgerTable, type LedgerRow } from "@/app/(dashboard)/inventory/(tabs)/inventory-ledger-table";
+import { stockTypeOf } from "@/lib/stock-types";
 import { enrichLedgerRows, type RawLedgerRow } from "@/lib/ledger-enrich";
 import { splitRmStock, type RmBatchStock, type RmStockSplit } from "@/lib/usable-stock";
 import { todayIst } from "@/lib/utils";
@@ -282,7 +283,7 @@ export default async function ItemPositionDetailPage({ params }: { params: Promi
   const { data: ledgerData } = await supabase
     .from("inventory_ledger_with_balance")
     .select(
-      "id, event_at, event_type, quantity, unit, department, reference_type, reference_id, event_by, reason, running_balance, items(name, item_code), purchase_lines(batch_number, is_legacy), production_issue_batches(batch_number)"
+      "id, event_at, event_type, quantity, unit, department, reference_type, reference_id, event_by, reason, running_balance, items(name, item_code, category), purchase_lines(batch_number, is_legacy), production_issue_batches(batch_number)"
     )
     .eq("item_id", id)
     .order("event_at", { ascending: false })
@@ -295,7 +296,7 @@ export default async function ItemPositionDetailPage({ params }: { params: Promi
   return (
     <div>
       <p className="mb-2">
-        <Link href="/inventory/balance" className="text-sm text-brand hover:underline">
+        <Link href={`/inventory/balance?type=${stockTypeOf(item.category)}`} className="text-sm text-brand hover:underline">
           ← Stock Position
         </Link>
       </p>
@@ -334,7 +335,7 @@ export default async function ItemPositionDetailPage({ params }: { params: Promi
 
       <Card>
         <CardHeader title="Ledger" />
-        <InventoryLedgerTable rows={ledgerRows} ledgerLimit={ITEM_LEDGER_LIMIT} />
+        <InventoryLedgerTable rows={ledgerRows} ledgerLimit={ITEM_LEDGER_LIMIT} oneItem />
       </Card>
     </div>
   );

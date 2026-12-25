@@ -25,7 +25,7 @@ export type RawLedgerRow = {
   event_by: string | null;
   /** Why a write-off was recorded (SCAN-P3-06); blank for system-written events. */
   reason?: string | null;
-  items: { name: string; item_code: string } | null;
+  items: { name: string; item_code: string; category?: string } | null;
   purchase_lines: { batch_number: string; is_legacy?: boolean | null } | null;
   // Production-sourced Raw Material batch context (19 Sept 2026 —
   // "Packaging issued to Production", supabase/migrations/
@@ -49,13 +49,19 @@ export type EnrichedLedgerRow = RawLedgerRow & {
   fpBatchShortNumber: string | null;
   /** Opening stock (0101): the FP batch came from the old records. */
   fpBatchIsLegacy: boolean;
+  /** FB-0064: that batch's id, and the packing issue (PKG-0024) the movement belongs to. */
+  fpBatchId: string | null;
+  packingIssueCode: string | null;
 };
+
+// Movements whose reference_id is a packaging issue.
+const PACKING_ISSUE_TYPES = new Set(["packaging", "fp_packaging_pull", "packaged_fp_yield", "packaged_fp_issue", "production_rm_yield"]);
 
 export async function enrichLedgerRows<T extends RawLedgerRow>(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: SupabaseClient<any, any, any>,
   ledgerRows: T[]
-): Promise<(T & { eventByName: string | null; fpBatchNumber: string | null; fpBatchShortNumber: string | null; fpBatchIsLegacy: boolean })[]> {
+): Promise<(T & Omit<EnrichedLedgerRow, keyof RawLedgerRow>)[]> {
   const userIds = Array.from(new Set(ledgerRows.map((r) => r.event_by).filter((v): v is string => !!v)));
   const nameById = new Map<string, string>();
   if (userIds.length > 0) {
@@ -91,37 +97,44 @@ export async function enrichLedgerRows<T extends RawLedgerRow>(
   const fpBatchByLedgerId = new Map<string, string>();
   const fpShortByLedgerId = new Map<string, string>();
   const fpLegacyByLedgerId = new Set<string>();
+  const fpIdByLedgerId = new Map<string, string>();
+  const issueCodeByLedgerId = new Map<string, string>();
   const fpDirectIds = ledgerRows
     .filter(
       (r) =>
         r.reference_id &&
         (r.reference_type === "finished_product" ||
           r.reference_type === "fp_yield" ||
-          ((r.reference_type === "qc_sample" || r.reference_type === "stability_sample" || r.reference_type === "rnd_sample") &&
+          ((r.reference_type === "qc_sample" || r.reference_type === "stability_sample" || r.reference_type === "rnd_sample" || r.reference_type === "qc_rejected") &&
             !r.purchase_lines))
     )
     .map((r) => r.reference_id as string);
   const packagingIds = ledgerRows
-    .filter((r) => r.reference_type === "packaging" && r.reference_id)
+    .filter((r) => r.reference_type && PACKING_ISSUE_TYPES.has(r.reference_type) && r.reference_id)
     .map((r) => r.reference_id as string);
 
   // ACC-08: id lookups in chunks — up to one id per ledger row shown.
   const [fpDirect, fpViaPackaging] = await Promise.all([
     fetchByIdChunks(fpDirectIds, (chunk) => supabase.from("finished_product_batches").select("id, batch_number, short_batch_no, is_legacy").in("id", chunk)),
     fetchByIdChunks(packagingIds, (chunk) =>
-      supabase.from("packaging_issues").select("id, finished_product_batches(batch_number, short_batch_no, is_legacy)").in("id", chunk)
+      supabase.from("packaging_issues").select("id, code, finished_product_batch_id, finished_product_batches(batch_number, short_batch_no, is_legacy)").in("id", chunk)
     ),
   ]);
   (fpDirect.data ?? []).forEach((b: { id: string; batch_number: string; short_batch_no: string | null; is_legacy?: boolean | null }) => {
     fpBatchByLedgerId.set(b.id, b.batch_number);
+    fpIdByLedgerId.set(b.id, b.id);
     if (b.is_legacy) fpLegacyByLedgerId.add(b.id);
     fpShortByLedgerId.set(b.id, b.short_batch_no || b.batch_number);
   });
   (fpViaPackaging.data ?? []).forEach((p) => {
     const row = p as unknown as {
       id: string;
+      code: string;
+      finished_product_batch_id: string;
       finished_product_batches: { batch_number: string; short_batch_no: string | null; is_legacy?: boolean | null } | null;
     };
+    issueCodeByLedgerId.set(row.id, row.code);
+    fpIdByLedgerId.set(row.id, row.finished_product_batch_id);
     const b = row.finished_product_batches;
     if (b) {
       fpBatchByLedgerId.set(row.id, b.batch_number);
@@ -136,5 +149,7 @@ export async function enrichLedgerRows<T extends RawLedgerRow>(
     fpBatchNumber: r.reference_id ? fpBatchByLedgerId.get(r.reference_id) ?? null : null,
     fpBatchShortNumber: r.reference_id ? fpShortByLedgerId.get(r.reference_id) ?? null : null,
     fpBatchIsLegacy: r.reference_id ? fpLegacyByLedgerId.has(r.reference_id) : false,
+    fpBatchId: r.reference_id ? fpIdByLedgerId.get(r.reference_id) ?? null : null,
+    packingIssueCode: r.reference_id ? issueCodeByLedgerId.get(r.reference_id) ?? null : null,
   }));
 }

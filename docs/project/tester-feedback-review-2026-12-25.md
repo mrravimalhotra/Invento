@@ -38,6 +38,7 @@
 - **FB-0066 a and b (25 Dec 2026):** Packaging list redesigned to Ravi's approved picture (version 3), with the product name and a From / To filter on issue date. Built the same day (Pass 135).
 - **FB-0066 c (25 Dec 2026):** the quantity fills in from the unit count and stays editable, with a reminder when a typed figure is lower. Built the same day (Pass 136). FB-0066 was then marked Implemented by a one-time write that Ravi approved, for this ticket only.
 - **FB-0066, packing dates (25 Dec 2026):** Ravi explained that packing has a start and an end date, and the issue date can be later. Choice A, dates only, built the same day (Pass 137, migration 0129). Choice B, pack first and issue later, is on hold. The ticket note was then corrected by a one-time write that Ravi approved, for this ticket only.
+- **FB-0064, step 1 (25 Dec 2026):** type buttons on the Ledger and Stock Position, a stock card for one item, and Unpacked / Packed views for finished product. Built the same day to approved pictures (Pass 138). Step 2 (Stock Statement, Ageing, Rejected Materials) follows later.
 
 ## 3. Proposal
 

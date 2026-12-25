@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { StockPositionTable, type PositionRow } from "./stock-position-table";
+import { TypeButtons } from "../type-buttons";
+import { categoriesOf, parseStockType, STOCK_TYPES } from "@/lib/stock-types";
 
 type ItemRow = {
   id: string;
@@ -47,7 +49,10 @@ type StatusQueryRow = {
   expired: string | number;
 };
 
-export default async function StockPositionPage() {
+// FB-0064 (25 Dec 2026): one item type at a time; opens on Raw material, like the Ledger.
+export default async function StockPositionPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const type = parseStockType((await searchParams).type) ?? "raw";
+  const categories = categoriesOf(type);
   const supabase = await createClient();
   // SCAN-P5-07: give back the raw material of a draft that has sat for more than
   // 30 minutes (the cancel is lazy), so the figures below do not hide it.
@@ -103,7 +108,8 @@ export default async function StockPositionPage() {
   const positionMap = new Map((positions ?? []).map((p) => [p.item_id, p]));
   const statusMap = new Map((statuses ?? []).map((x) => [x.item_id, x]));
 
-  const rows: PositionRow[] = (items ?? []).map((it) => {
+  const shown = categories ? (items ?? []).filter((it) => categories.includes(it.category)) : (items ?? []);
+  const rows: PositionRow[] = shown.map((it) => {
     const p = positionMap.get(it.id);
     const onHand = p ? Number(p.on_hand) : 0;
     const threshold = it.low_stock_threshold === null ? null : Number(it.low_stock_threshold);
@@ -146,10 +152,13 @@ export default async function StockPositionPage() {
 
   return (
     <Card>
+      <div className="border-b border-border pb-4">
+        <TypeButtons path="/inventory/balance" type={type} />
+      </div>
       {(itemsError || positionError || statusError) && (
         <p className="p-4 text-sm text-red">{itemsError?.message ?? positionError?.message ?? statusError?.message}</p>
       )}
-      <StockPositionTable rows={rows} />
+      <StockPositionTable key={type} rows={rows} title={type === "all" ? undefined : `Stock Position, ${STOCK_TYPES.find((t) => t.value === type)!.label}`} />
     </Card>
   );
 }

@@ -245,6 +245,7 @@ Earlier note (29 Sept 2026): everything else in this section is finished. Part A
 | E101 | Packaging list redesign (Pass 135, FB-0066) | (1) Packaging shows the product name beside each code. (2) Set From and To: only issues in that period stay, and the PDF has the same rows. (3) On a phone each issue is a card. | Open |
 | E102 | New packaging issue: automatic count (Pass 136, FB-0066) | Packaging → New issue → Store: enter a unit count and choose a material. The quantity fills in; type another figure, change the unit count, and your figure stays. | Open |
 | E103 | Packing start and packing end (Pass 137, FB-0066, migration 0129) | Packaging → New issue → Store: set Packing end before Packing start. A red message appears and Save is greyed out. Save a correct one: the list shows its packing dates. | Open |
+| E104 | Inventory Ledger by item type (Pass 138, FB-0064 step 1) | Inventory Ledger opens on Raw material. Choose Packaging, then item PKG-00051: Received shows 3,000, not 6,000. Choose Finished product → Packed: PKG-0025 is marked Void and is not in the totals; click PKG-0024 and the Packaging list shows only that issue. | Open |
 
 ### F. Scan findings (full-app scan, started 10 Oct 2026; added at the end of each phase)
 
@@ -636,7 +637,7 @@ Status column: **Built** means the fix is in the code and was recorded as live. 
 | FB-0061 | Purchase (Namrata): maximum retest for raw material 3 times after 6 months (up to 18 months) | **Built 3 Oct 2026 (live check E31). **`/feedback` set to Implemented by Ravi, 4 Oct 2026.**** QC Reviewer sets the Expiry date at each approval (raw and finished product); retest period 180 days, editable; max 3 retests; after the 3rd the batch is usable until its expiry | 3 Oct · 654f799 · 0098 |
 | FB-0062 | Item Master: only Raw material and Packing material tabs | **Built 25 Dec 2026 (live check E100).** Ravi kept all tabs: the page opens on Raw material and All is last. **Implemented on the screen 25 Dec 2026.** | 22 Dec |
 | FB-0063 | Raw and packing stock with price; start and end date filter | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
-| FB-0064 | Inventory Ledger: separate raw, packing and finished | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
+| FB-0064 | Inventory Ledger: separate raw, packing and finished | **Step 1 built 25 Dec 2026 (Pass 138, live check E104):** Ledger and Stock Position. Step 2, not built: Stock Statement, Expiry & Retest Ageing, Rejected Materials. Ticket still open | 22 Dec |
 | FB-0065 | Asks for a meeting on the ledger and stock statement | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
 | FB-0066 | Packaging: packing dates, date filter, product name, automatic unit count | **All built 25 Dec 2026 (live checks E101 to E103); the packing dates came later the same day.** Implemented on the screen; its note was updated with the packing dates the same day. On hold: pack first, issue later (choice B) | 22 Dec |
 | FB-0067 | COA template for packing material | Awaiting review. Analysed 25 Dec 2026, not built: `tester-feedback-review-2026-12-25.md` | 22 Dec |
