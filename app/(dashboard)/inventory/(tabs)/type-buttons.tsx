@@ -2,7 +2,7 @@ import Link from "next/link";
 import { STOCK_TYPES, type StockType } from "@/lib/stock-types";
 import { cn } from "@/lib/utils";
 
-// FB-0064 (picture approved 25 Dec 2026): the type buttons of the Ledger and Stock Position.
+// FB-0064 (picture approved 25 Dec 2026): the type buttons of the Inventory tabs.
 function Buttons({ label, options, strong }: { label: string; options: { label: string; href: string; active: boolean }[]; strong?: boolean }) {
   return (
     <nav aria-label={label} className="flex max-w-full overflow-x-auto rounded-md border border-border bg-white text-sm font-medium">
@@ -23,8 +23,21 @@ function Buttons({ label, options, strong }: { label: string; options: { label: 
   );
 }
 
-/** `dates` keeps the chosen period when the type changes. `packed` is set on the Ledger only. */
-export function TypeButtons({ path, type, packed, dates }: { path: string; type: StockType; packed?: boolean; dates?: { from: string; to: string } }) {
+/** `dates` keeps the chosen period when the type changes. `packed` adds the Unpacked / Packed pair
+ *  (Ledger, Stock Statement). `without` leaves out a type the list can never hold. */
+export function TypeButtons({
+  path,
+  type,
+  packed,
+  dates,
+  without,
+}: {
+  path: string;
+  type: StockType;
+  packed?: boolean;
+  dates?: { from: string; to: string };
+  without?: StockType;
+}) {
   const href = (t: StockType, view?: string) => {
     const q = new URLSearchParams({ type: t });
     if (view) q.set("view", view);
@@ -34,7 +47,7 @@ export function TypeButtons({ path, type, packed, dates }: { path: string; type:
   };
   return (
     <div className="flex flex-wrap items-center gap-3 px-4 pt-4">
-      <Buttons strong label="Item type" options={STOCK_TYPES.map((t) => ({ label: t.label, href: href(t.value), active: t.value === type }))} />
+      <Buttons strong label="Item type" options={STOCK_TYPES.filter((t) => t.value !== without).map((t) => ({ label: t.label, href: href(t.value), active: t.value === type }))} />
       {type === "finished" && packed !== undefined && (
         <Buttons
           label="Unpacked or packed"

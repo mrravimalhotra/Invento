@@ -16,12 +16,14 @@ const TABS = [
   { href: "/inventory/samples", label: "Retained Samples" },
 ];
 
-const TYPED = new Set(["/inventory", "/inventory/balance"]);
+// Expiry & Retest Ageing and Rejected Materials always open on All, so they are not here.
+const TYPED = new Set(["/inventory", "/inventory/balance", "/inventory/stock-statement"]);
 
 export function InventoryTabs() {
   const pathname = usePathname();
-  // FB-0064: the chosen item type follows from the Ledger to Stock Position and back.
-  const type = parseStockType(useSearchParams().get("type") ?? undefined);
+  // FB-0064: the chosen item type follows between the Ledger, Stock Position and Stock Statement.
+  const chosen = useSearchParams().get("type") ?? undefined;
+  const type = TYPED.has(pathname) ? parseStockType(chosen) : null;
 
   return (
     <div className="mb-4 flex gap-1 overflow-x-auto border-b border-border">

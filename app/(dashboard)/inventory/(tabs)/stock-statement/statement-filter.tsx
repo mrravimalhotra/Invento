@@ -1,36 +1,32 @@
 "use client";
 
-import { Field, Select } from "@/components/ui/form";
+import { Field } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { DateInput } from "@/components/ui/date-input";
+import type { StockType } from "@/lib/stock-types";
 
 export function StatementFilter({
   from,
   to,
-  category,
+  type,
+  packed,
   today,
 }: {
   from: string;
   to: string;
-  category: string;
+  type: StockType;
+  packed: boolean;
   today: string;
 }) {
   return (
     <form action="/inventory/stock-statement" className="flex flex-wrap items-end gap-3 border-b border-border p-4">
+      <input type="hidden" name="type" value={type} />
+      {packed && <input type="hidden" name="view" value="packed" />}
       <Field label="From" htmlFor="from">
         <DateInput id="from" name="from" defaultValue={from} max={today} required />
       </Field>
       <Field label="To" htmlFor="to">
         <DateInput id="to" name="to" defaultValue={to} max={today} required />
-      </Field>
-      <Field label="Category" htmlFor="category">
-        <Select id="category" name="category" defaultValue={category}>
-          <option value="">All</option>
-          <option value="raw">Raw material</option>
-          <option value="packaging">Packaging</option>
-          <option value="processed">Finished product</option>
-          <option value="packaged_fp">Packaged finished product</option>
-        </Select>
       </Field>
       <Button type="submit" variant="secondary" size="sm">
         Apply

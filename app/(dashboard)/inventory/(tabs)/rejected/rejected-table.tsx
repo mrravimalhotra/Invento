@@ -34,7 +34,7 @@ export type RejectedRow = {
   unit: string;
 };
 
-export function RejectedTable({ rows }: { rows: RejectedRow[] }) {
+export function RejectedTable({ rows, typeName }: { rows: RejectedRow[]; typeName?: string }) {
   const columns: Column<RejectedRow>[] = [
     ...batchIdentityColumns<RejectedKind, RejectedRow>(REJECTED_KIND_LABELS),
     {
@@ -71,8 +71,8 @@ export function RejectedTable({ rows }: { rows: RejectedRow[] }) {
   ];
 
   const exportConfig: TableExport<RejectedRow> = {
-    title: "Rejected Materials",
-    filename: "rejected-materials",
+    title: typeName ? `Rejected Materials, ${typeName}` : "Rejected Materials",
+    filename: typeName ? `rejected-materials-${typeName.toLowerCase().replace(" ", "-")}` : "rejected-materials",
     formats: ["excel", "pdf"],
     columns: [
       { header: "Type", value: (r) => REJECTED_KIND_LABELS[r.kind] },
@@ -93,6 +93,7 @@ export function RejectedTable({ rows }: { rows: RejectedRow[] }) {
 
   return (
     <DataTable
+      compact
       columns={columns}
       rows={rows}
       searchPlaceholder="Search item, batch, AR number, type…"

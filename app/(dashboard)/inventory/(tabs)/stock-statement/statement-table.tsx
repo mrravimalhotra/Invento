@@ -38,9 +38,11 @@ function Qty({ v, bold }: { v: number; bold?: boolean }) {
   return <span className={bold ? "font-semibold" : undefined}>{formatQty(v)}</span>;
 }
 
-export function StatementTable({ rows, from, to }: { rows: StatementRow[]; from: string; to: string }) {
+/** `typeName` is set when all rows are of one type; the title and file name then say which. */
+export function StatementTable({ rows, from, to, typeName }: { rows: StatementRow[]; from: string; to: string; typeName?: string }) {
   const num = (header: string, get: (r: StatementRow) => number, bold = false): Column<StatementRow> => ({
     header,
+    alignRight: true,
     accessor: (r) => (
       <span className="whitespace-nowrap tabular-nums">
         <Qty v={get(r)} bold={bold} />
@@ -56,7 +58,8 @@ export function StatementTable({ rows, from, to }: { rows: StatementRow[]; from:
         <Link href={`/inventory/items/${r.itemId}`} className="block hover:underline">
           <div className="font-medium">{r.itemName}</div>
           <div className="text-xs text-muted">
-            {r.itemCode} · {CATEGORY_LABELS[r.category] ?? r.category}
+            {r.itemCode}
+            {!typeName && ` · ${CATEGORY_LABELS[r.category] ?? r.category}`}
           </div>
         </Link>
       ),
@@ -91,8 +94,8 @@ export function StatementTable({ rows, from, to }: { rows: StatementRow[]; from:
   ];
 
   const exportConfig: TableExport<StatementRow> = {
-    title: "Stock Statement",
-    filename: `stock-statement-${from}-to-${to}`,
+    title: typeName ? `Stock Statement, ${typeName}` : "Stock Statement",
+    filename: `stock-statement-${typeName ? `${typeName.toLowerCase().replaceAll(" ", "-")}-` : ""}${from}-to-${to}`,
     formats: ["excel", "pdf"],
     note: `Period: ${formatDate(from)} to ${formatDate(to)} (India time)`,
     columns: [
@@ -117,6 +120,7 @@ export function StatementTable({ rows, from, to }: { rows: StatementRow[]; from:
 
   return (
     <DataTable
+      compact
       columns={columns}
       rows={rows}
       searchPlaceholder="Search item name, code or category…"

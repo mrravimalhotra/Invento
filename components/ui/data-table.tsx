@@ -106,7 +106,7 @@ export function DataTable<T>({
   header?: (exportButtons: React.ReactNode) => React.ReactNode;
   /** The line above the table, from the rows that match. */
   summary?: (matching: T[], total: number) => React.ReactNode;
-  /** Less space between columns, for a table with many of them. */
+  /** Less space between columns, and headings may wrap: for a table with many columns. */
   compact?: boolean;
   /** The search box starts with this (a link to one record). */
   initialQuery?: string;
@@ -367,7 +367,7 @@ export function DataTable<T>({
                     key={c.header}
                     scope="col"
                     aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined}
-                    className={cn("py-2.5 whitespace-nowrap", cellX, c.alignRight && "text-right", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-[#fafafa]")}
+                    className={cn("py-2.5", cellX, compact ? "align-bottom" : "whitespace-nowrap", c.alignRight && "text-right", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-[#fafafa]")}
                   >
                     {c.hideHeader ? (
                       <span className="sr-only">{c.header}</span>
@@ -376,7 +376,7 @@ export function DataTable<T>({
                         type="button"
                         onClick={() => toggleSort(c.header)}
                         title={headerTitle(c.header)}
-                        className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-foreground max-md:min-h-11"
+                        className="inline-flex items-center gap-1 [text-align:inherit] uppercase tracking-wide hover:text-foreground max-md:min-h-11"
                       >
                         <span className={termsIn(c.header).length ? "underline decoration-dotted underline-offset-2" : undefined}>{c.header}</span>
                         {dir === "asc" ? (

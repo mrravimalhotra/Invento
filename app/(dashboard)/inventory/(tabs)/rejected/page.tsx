@@ -4,6 +4,8 @@ import { LoadWarning } from "@/components/ui/load-warning";
 import { friendlyDbError } from "@/lib/db-errors";
 import { fetchAllRows, fetchByIdChunks } from "@/lib/supabase/fetch-all";
 import { fpBatchBoth } from "@/lib/utils";
+import { TypeButtons } from "../type-buttons";
+import { parseStockType } from "@/lib/stock-types";
 import { RejectedTable, type RejectedRow } from "./rejected-table";
 
 // Rejected Materials (0104, Ravi 4 Oct 2026): every batch QC has rejected —
@@ -49,7 +51,10 @@ type QcRow = { finished_product_batch_id: string; ar_number: string | null; revi
 
 const n = (v: string | number | null | undefined) => (v === null || v === undefined ? 0 : Number(v));
 
-export default async function RejectedMaterialsPage() {
+export default async function RejectedMaterialsPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  // FB-0064 step 2: opens on All. Packaging does not go through QC, so it has no button.
+  const parsed = parseStockType((await searchParams).type);
+  const type = parsed === "raw" || parsed === "finished" ? parsed : "all";
   const supabase = await createClient();
 
   const [rm, fp] = await Promise.all([
@@ -159,6 +164,7 @@ export default async function RejectedMaterialsPage() {
     }),
   ].sort((a, b) => (b.rejectedAt ?? "").localeCompare(a.rejectedAt ?? ""));
 
+  const shown = type === "all" ? rows : rows.filter((r) => (r.kind === "finished") === (type === "finished"));
   const err = rm.error ?? fp.error;
 
   return (
@@ -168,7 +174,10 @@ export default async function RejectedMaterialsPage() {
       <p className="border-b border-border px-4 py-3 text-sm text-muted">
         Batches QC has rejected, with the samples taken from each. Rejected raw material is not counted in On hand.
       </p>
-      <RejectedTable rows={rows} />
+      <div className="border-b border-border pb-4">
+        <TypeButtons path="/inventory/rejected" type={type} without="packaging" />
+      </div>
+      <RejectedTable key={type} rows={shown} typeName={type === "all" ? undefined : type === "raw" ? "Raw material" : "Finished product"} />
     </Card>
   );
 }

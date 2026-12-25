@@ -6,7 +6,7 @@ ledger rows have no document number), §6 (route map), §8 (UI system), §9
 
 > **Current behaviour (read this first; the sections below are a dated history).**
 > - `/inventory` has eight tabs: Ledger, Stock Position, Stock Statement, RM Report As On Date, Rejected Materials, Batch Trace, Expiry & Retest Ageing and Retained Samples. The Ledger shows the newest 1,000 entries; filters reach older ones.
-> - Ledger and Stock Position show one item type at a time and open on Raw material (`?type=raw|packaging|finished|all`, `lib/stock-types.ts`; Pass 138). Reason words, the Reason filter and stock card totals are in `lib/ledger-reasons.ts`. Finished product → Packed (`&view=packed`) is read from `packaging_issues`, not the ledger.
+> - Ledger, Stock Position and Stock Statement show one item type at a time and open on Raw material (`?type=raw|packaging|finished|all`, `lib/stock-types.ts`; Pass 138). Reason words, the Reason filter and stock card totals are in `lib/ledger-reasons.ts`. Finished product → Packed (`&view=packed`) is read from `packaging_issues`, not the ledger. Expiry & Retest Ageing and Rejected Materials have the same buttons without Packaging and always open on All (Pass 139).
 > - Stock Position shows On hand with a breakdown that adds up, and for raw material **Usable** and **Not usable** (awaiting QC, retest due, expired). Low stock compares the threshold with usable stock.
 > - Wastage always needs a batch; it uses the batch's own item and unit and refuses draft batches. Rejected raw material is taken out of On hand automatically ("QC Rejected").
 > - Stock Statement gives Opening, receipts, issues and Closing for any period. The **RM Report As On Date shows today's quantities whatever date is picked** (SCAN-P3-11, open).

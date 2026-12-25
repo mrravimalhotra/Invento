@@ -49,7 +49,7 @@ function whenText(r: AgeingRow) {
   return `in ${r.days} day${r.days === 1 ? "" : "s"}`;
 }
 
-export function AgeingView({ rows, initialBucket }: { rows: AgeingRow[]; initialBucket?: string }) {
+export function AgeingView({ rows, initialBucket, typeName }: { rows: AgeingRow[]; initialBucket?: string; typeName?: string }) {
   const [bucket, setBucket] = useState<AgeingBucket | "all">(
     BUCKETS.some((b) => b.value === initialBucket) ? (initialBucket as AgeingBucket) : "all"
   );
@@ -91,7 +91,7 @@ export function AgeingView({ rows, initialBucket }: { rows: AgeingRow[]; initial
       header: "Ageing",
       accessor: (r) => {
         const b = BUCKETS.find((x) => x.value === r.bucket)!;
-        return <Badge status={b.status}>{b.label}</Badge>;
+        return <span className="whitespace-nowrap"><Badge status={b.status}>{b.label}</Badge></span>;
       },
       searchValue: (r) => BUCKETS.find((x) => x.value === r.bucket)!.label,
       sortValue: (r) => r.dueDate,
@@ -99,8 +99,8 @@ export function AgeingView({ rows, initialBucket }: { rows: AgeingRow[]; initial
   ];
 
   const exportConfig: TableExport<AgeingRow> = {
-    title: "Expiry and Retest Ageing",
-    filename: "expiry-retest-ageing",
+    title: typeName ? `Expiry and Retest Ageing, ${typeName}` : "Expiry and Retest Ageing",
+    filename: typeName ? `expiry-retest-ageing-${typeName.toLowerCase().replace(" ", "-")}` : "expiry-retest-ageing",
     formats: ["excel", "pdf"],
     note: bucket === "all" ? undefined : `Showing: ${BUCKETS.find((b) => b.value === bucket)?.label}`,
     columns: [
@@ -149,6 +149,7 @@ export function AgeingView({ rows, initialBucket }: { rows: AgeingRow[]; initial
         ))}
       </div>
       <DataTable
+        compact
         columns={columns}
         rows={shown}
         searchPlaceholder="Search item, batch, AR number, type…"

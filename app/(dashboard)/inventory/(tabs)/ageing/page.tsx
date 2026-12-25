@@ -5,6 +5,8 @@ import { addDaysToDate } from "@/lib/dashboard-series";
 import { friendlyDbError } from "@/lib/db-errors";
 import { todayIst, formatDate } from "@/lib/utils";
 import { bucketFor } from "@/lib/ageing";
+import { TypeButtons } from "../type-buttons";
+import { parseStockType } from "@/lib/stock-types";
 import { AgeingView, type AgeingRow } from "./ageing-view";
 
 // Expiry and Retest Ageing (0108, Ravi 10 Oct 2026): every approved batch that
@@ -28,8 +30,11 @@ type DbRow = {
   is_legacy: boolean;
 };
 
-export default async function AgeingPage({ searchParams }: { searchParams: Promise<{ bucket?: string }> }) {
-  const { bucket } = await searchParams; // from the Dashboard alert links (SCAN-P7-08)
+export default async function AgeingPage({ searchParams }: { searchParams: Promise<{ bucket?: string; type?: string }> }) {
+  const { bucket, type: wanted } = await searchParams; // bucket: from the Dashboard alert links (SCAN-P7-08)
+  // FB-0064 step 2: opens on All, so an expired batch is never hidden. Packaging has no such dates.
+  const parsed = parseStockType(wanted);
+  const type = parsed === "raw" || parsed === "finished" ? parsed : "all";
   const supabase = await createClient();
   const today = todayIst();
 
@@ -43,6 +48,7 @@ export default async function AgeingPage({ searchParams }: { searchParams: Promi
   });
 
   const rows: AgeingRow[] = (res.data ?? [])
+    .filter((r) => type === "all" || (r.kind === "fp") === (type === "finished"))
     .map((r): AgeingRow => {
       const x = bucketFor(r.retest_date, r.expiry_date, today);
       return {
@@ -73,7 +79,8 @@ export default async function AgeingPage({ searchParams }: { searchParams: Promi
         Approved batches by the earlier of their retest and expiry dates. Raw material shows what is still in stock; finished
         product shows bulk not yet packed or sampled. Today is {formatDate(today)}; next 90 days end {formatDate(addDaysToDate(today, 90))}.
       </p>
-      <AgeingView rows={rows} initialBucket={bucket} />
+      <TypeButtons path="/inventory/ageing" type={type} without="packaging" />
+      <AgeingView rows={rows} initialBucket={bucket} typeName={type === "all" ? undefined : type === "raw" ? "Raw material" : "Finished product"} />
     </Card>
   );
 }
