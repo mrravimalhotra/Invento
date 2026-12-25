@@ -1,15 +1,26 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { LegacyTag } from "@/components/ui/legacy-tag";
+import { Button, LinkButton } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { formatDate, formatNumber, formatQty, isLegacyCode, fpBatchBoth, fpBatchShort } from "@/lib/utils";
+import { DateInput } from "@/components/ui/date-input";
+import { PageHeader } from "@/components/ui/page-header";
+import { cn, formatDate, formatNumber, formatQty, isLegacyCode, fpBatchBoth, fpBatchShort } from "@/lib/utils";
 import { VoidIssueBox } from "./void-issue-box";
 import type { TableExport } from "@/lib/table-export";
 import {
+  activeFilterCount,
+  DEPARTMENT_LABELS,
+  extraUsed,
+  filterText,
+  matchesFilters,
+  NO_FILTERS,
+  packedText,
+} from "@/lib/packaging-list";
+import {
   materialsSummary,
-  rmFpBatchLines,
   rmFpBatchesText,
   rmFpItemCodes,
   rmFpItemCodesText,
@@ -64,106 +75,179 @@ function goesBack(r: PackagingRow): string[] {
   return out;
 }
 
-// Positions in baseColumns of the columns that draw a voided row themselves: Code (0) and Status (last).
-const CODE_COL = 0;
+const productName = (r: PackagingRow) => r.finished_product_batches?.mfr_definitions?.items?.name ?? "";
+const batchText = (r: PackagingRow) =>
+  r.finished_product_batches ? fpBatchBoth(r.finished_product_batches.batch_number, r.finished_product_batches.short_batch_no) : "";
 
-export function PackagingTable({ rows, canVoid = false }: { rows: PackagingRow[]; canVoid?: boolean }) {
+// FB-0066 redesign (picture approved 25 Dec 2026): the parts below are shared by the table and the phone cards.
+function Product({ r }: { r: PackagingRow }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[15px]">{productName(r) || "—"}</p>
+      <p className="whitespace-nowrap text-[13px] text-muted">
+        {batchText(r)}
+        <LegacyTag show={!!r.finished_product_batches?.is_legacy} />
+      </p>
+    </div>
+  );
+}
+
+function Packed({ r }: { r: PackagingRow }) {
+  const p = packedText(r);
+  return (
+    <div className="whitespace-nowrap">
+      <p>
+        <span className="text-[15px] font-medium">{p.count}</span> {p.word}
+      </p>
+      <p className="text-[13px] text-muted">{p.detail}</p>
+    </div>
+  );
+}
+
+function Department({ r }: { r: PackagingRow }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        r.department === "store" ? "bg-brand-light text-brand-dark" : "bg-black/5 text-foreground"
+      )}
+    >
+      {DEPARTMENT_LABELS[r.department] ?? r.department}
+    </span>
+  );
+}
+
+function Materials({ r }: { r: PackagingRow }) {
+  if (r.department === "production") {
+    const codes = rmFpItemCodes(r.production_issue_batches);
+    if (codes.length === 0) return <>—</>;
+    return (
+      <div className="text-[13px]">
+        <p>Became raw material</p>
+        <p className="text-muted">
+          {codes.join(", ")} · batch {rmFpBatchesText(r.production_issue_batches)}
+        </p>
+      </div>
+    );
+  }
+  if (!r.packaging_issue_items?.length) return <>—</>;
+  return (
+    <ul className="text-[13px] md:min-w-64">
+      {r.packaging_issue_items.map((m, i) => {
+        const extra = extraUsed(m.quantity, m.unit, r.unit_count);
+        return (
+          <li key={i} className="flex justify-between gap-4 py-px">
+            <span>{m.items?.name ?? "—"}</span>
+            <span className="whitespace-nowrap">
+              {formatQty(m.quantity)} {m.unit}
+              {extra > 0 && (
+                <span className="ml-1.5 rounded bg-amber-bg px-1 text-xs text-amber" title={`${formatQty(extra)} more than the number of packs`}>
+                  +{formatQty(extra)}
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// When, who, why and what came back; the red Void badge is drawn beside it.
+function VoidDetails({ r }: { r: PackagingRow }) {
+  return (
+    <div className="text-[13px]">
+      <p className="text-red">
+        {formatDate(r.voided_at)}
+        {r.voided_by_name ? ` · ${r.voided_by_name}` : ""}: {r.void_reason}
+      </p>
+      {r.voided_fp_qty != null && (
+        <p className="text-muted">
+          {formatQty(r.voided_fp_qty)} {r.finished_product_batches?.mfr_definitions?.items?.unit ?? ""} bulk returned
+        </p>
+      )}
+    </div>
+  );
+}
+
+const DEPARTMENT_CHOICES = ["", "store", "rnd", "production"];
+
+export function PackagingTable({
+  rows,
+  canVoid = false,
+  canCreate = false,
+  notice,
+}: {
+  rows: PackagingRow[];
+  canVoid?: boolean;
+  canCreate?: boolean;
+  /** Messages shown under the page title. */
+  notice?: React.ReactNode;
+}) {
   const [openId, setOpenId] = useState<string | null>(null);
   const close = useCallback(() => setOpenId(null), []);
-  const baseColumns: Column<PackagingRow>[] = [
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // The date boxes are redrawn on Clear, so the same date can be typed again afterwards.
+  const [clears, setClears] = useState(0);
+  const rowFilter = useCallback((r: PackagingRow) => matchesFilters(r, filters), [filters]);
+
+  const voidButton = (r: PackagingRow) =>
+    canVoid && !r.voided_at ? (
+      <Button size="sm" variant="secondary" aria-label={`Void ${r.code}`} onClick={() => setOpenId((id) => (id === r.id ? null : r.id))}>
+        Void
+      </Button>
+    ) : null;
+
+  const columns: Column<PackagingRow>[] = [
     {
-      header: "Code",
-      accessor: (r) => (r.voided_at ? <span className="text-muted line-through">{r.code}</span> : r.code),
+      header: "Issue",
+      accessor: (r) => (
+        <div className="whitespace-nowrap">
+          <p className="text-[15px] font-medium">{r.code}</p>
+          <p className="text-[13px] text-muted">{formatDate(r.issue_date)}</p>
+        </div>
+      ),
       searchValue: (r) => r.code,
     },
+    { header: "Product", accessor: (r) => <Product r={r} />, searchValue: (r) => `${productName(r)} ${batchText(r)}` },
     {
-      header: "FP Batch",
-      accessor: (r) =>
-        r.finished_product_batches ? (
-          <>
-            {fpBatchBoth(r.finished_product_batches.batch_number, r.finished_product_batches.short_batch_no)}
-            <LegacyTag show={r.finished_product_batches.is_legacy} />
-          </>
-        ) : (
-          "—"
-        ),
+      header: "Packed",
+      accessor: (r) => <Packed r={r} />,
+      sortValue: (r) => Number(r.unit_count),
+      searchValue: (r) => r.pack_size,
+    },
+    { header: "For", accessor: (r) => <Department r={r} />, sortValue: (r) => DEPARTMENT_LABELS[r.department] ?? r.department },
+    {
+      header: "Materials used",
+      accessor: (r) => <Materials r={r} />,
       searchValue: (r) =>
-        r.finished_product_batches
-          ? fpBatchBoth(r.finished_product_batches.batch_number, r.finished_product_batches.short_batch_no)
-          : "",
+        [
+          ...(r.packaging_issue_items ?? []).map((m) => m.items?.name ?? ""),
+          ...(r.production_issue_batches?.length ? [rmFpItemCodesText(r.production_issue_batches), rmFpBatchesText(r.production_issue_batches)] : []),
+        ].join(" "),
     },
-    { header: "Pack size", accessor: (r) => r.pack_size, searchValue: (r) => r.pack_size },
-    { header: "Unit count", accessor: (r) => formatNumber(r.unit_count, 0) },
-    { header: "Department", accessor: (r) => <Badge status={r.department}>{r.department}</Badge> },
-    {
-      header: "Packaging materials",
-      accessor: (r) => materialsSummary(r.packaging_issue_items),
-      searchValue: (r) => (r.packaging_issue_items ?? []).map((m) => m.items?.name ?? "").join(" "),
-    },
-    {
-      header: "RM-FP item code",
-      accessor: (r) => {
-        const codes = rmFpItemCodes(r.production_issue_batches);
-        return codes.length ? codes.map((c) => <div key={c} className="font-medium">{c}</div>) : "—";
-      },
-      searchValue: (r) => rmFpItemCodesText(r.production_issue_batches),
-    },
-    {
-      header: "RM-FP batch",
-      accessor: (r) => {
-        const lines = rmFpBatchLines(r.production_issue_batches);
-        return lines.length ? lines.map((l, i) => <div key={i}>{l}</div>) : "—";
-      },
-      searchValue: (r) => rmFpBatchesText(r.production_issue_batches),
-    },
-    { header: "Issue date", accessor: (r) => formatDate(r.issue_date) },
     {
       header: "Status",
+      hideHeader: true,
       accessor: (r) =>
         r.voided_at ? (
-          <div className="min-w-40">
+          <div className="ml-auto max-w-52 text-right">
             <Badge status="voided">Void</Badge>
-            <p className="mt-1 text-xs text-muted">
-              {r.voided_fp_qty != null && (
-                <>
-                  {formatQty(r.voided_fp_qty)} {r.finished_product_batches?.mfr_definitions?.items?.unit ?? ""} bulk returned
-                  <br />
-                </>
-              )}
-              {formatDate(r.voided_at)}
-              {r.voided_by_name ? ` · ${r.voided_by_name}` : ""}:
-              <br />
-              &ldquo;{r.void_reason}&rdquo;
-            </p>
+            <VoidDetails r={r} />
           </div>
-        ) : canVoid ? (
-          <button
-            type="button"
-            onClick={() => setOpenId(openId === r.id ? null : r.id)}
-            className="text-sm text-red underline hover:opacity-80"
-          >
-            Void
-          </button>
         ) : (
-          ""
+          <div className="text-right">{voidButton(r)}</div>
         ),
       searchValue: (r) => (r.voided_at ? `void ${r.void_reason ?? ""}` : ""),
     },
   ];
-  const OWN_VOID_STYLE = new Set([CODE_COL, baseColumns.length - 1]);
-  // P6-01: a voided issue's row is greyed out, as in the approved mockup. Columns that style a
-  // voided row themselves (Code, Status) are listed in OWN_VOID_STYLE by their position in baseColumns.
-  const columns: Column<PackagingRow>[] = baseColumns.map((c, i) =>
-    OWN_VOID_STYLE.has(i)
-      ? c
-      : { ...c, accessor: (r: PackagingRow) => (r.voided_at ? <span className="text-muted">{c.accessor(r)}</span> : c.accessor(r)) }
-  );
 
-  // Excel of the register (export decision (c), 29 Sept 2026); the PDF button stays on the page.
+  // Excel and PDF of the register: the rows that match the search and filters (FB-0066).
   const exportConfig: TableExport<PackagingRow> = {
     title: "Packing Register",
     filename: "packing-register",
-    formats: ["excel"],
+    formats: ["excel", "pdf"],
+    note: filterText(filters),
     columns: [
       { header: "Code", value: (r) => r.code },
       {
@@ -173,9 +257,10 @@ export function PackagingTable({ rows, canVoid = false }: { rows: PackagingRow[]
             ? fpBatchShort(r.finished_product_batches.batch_number, r.finished_product_batches.short_batch_no)
             : "",
       },
+      { header: "Product", value: productName },
       { header: "Pack size", value: (r) => r.pack_size },
       { header: "Unit count", type: "number", decimals: 0, value: (r) => Number(r.unit_count) },
-      { header: "Department", value: (r) => r.department },
+      { header: "Department", value: (r) => DEPARTMENT_LABELS[r.department] ?? r.department },
       { header: "Packaging materials", value: (r) => (r.packaging_issue_items?.length ? materialsSummary(r.packaging_issue_items) : "") },
       { header: "RM-FP item code", value: (r) => (r.production_issue_batches?.length ? rmFpItemCodesText(r.production_issue_batches) : "") },
       { header: "RM-FP batch", value: (r) => (r.production_issue_batches?.length ? rmFpBatchesText(r.production_issue_batches) : "") },
@@ -184,20 +269,119 @@ export function PackagingTable({ rows, canVoid = false }: { rows: PackagingRow[]
     ],
   };
 
+  const hasExtra = useMemo(
+    () => rows.some((r) => r.department !== "production" && r.packaging_issue_items?.some((m) => extraUsed(m.quantity, m.unit, r.unit_count) > 0)),
+    [rows]
+  );
+
   return (
     <DataTable
       columns={columns}
       rows={rows}
-      searchPlaceholder="Search by code, FP batch, RM-FP item or batch, or packaging item…"
-      emptyLabel="No packaging issues yet." emptyHint="Issues appear here once saved with New issue."
+      searchPlaceholder="Code, product, batch or material"
+      emptyLabel="No packaging issues yet."
+      emptyHint="Issues appear here once saved with New issue."
       isLegacy={(r) => isLegacyCode(r.finished_product_batches?.batch_number)}
       isOpeningStock={(r) => !!r.finished_product_batches?.is_legacy}
       exportConfig={exportConfig}
+      rowClassName={(r) => (r.voided_at ? "bg-black/[0.02] text-muted" : undefined)}
       rowAfter={(r) =>
         openId === r.id && !r.voided_at ? (
           <VoidIssueBox id={r.id} code={r.code} goesBack={goesBack(r)} onClose={close} />
         ) : null
       }
+      rowFilter={rowFilter}
+      filterCount={activeFilterCount(filters)}
+      onClearFilters={() => {
+        setFilters(NO_FILTERS);
+        setClears((n) => n + 1);
+      }}
+      filters={
+        <>
+          {(["from", "to"] as const).map((end) => (
+            <label key={`${end}-${clears}`} className="flex items-center gap-1.5 text-sm text-muted max-md:w-full">
+              <span className="max-md:w-10">{end === "from" ? "From" : "To"}</span>
+              <DateInput
+                className="w-36 text-foreground max-md:flex-1"
+                value={filters[end]}
+                min={end === "to" ? filters.from : undefined}
+                max={end === "from" ? filters.to : undefined}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFilters((f) => ({ ...f, [end]: value }));
+                }}
+              />
+            </label>
+          ))}
+          <div role="group" aria-label="Department" className="flex overflow-hidden rounded-md border border-border bg-white text-sm font-medium">
+            {DEPARTMENT_CHOICES.map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={filters.department === d}
+                onClick={() => setFilters((f) => ({ ...f, department: d }))}
+                className={cn(
+                  "px-3 py-2 max-md:min-h-11",
+                  filters.department === d ? "bg-brand text-white" : "text-muted hover:bg-black/5"
+                )}
+              >
+                {d ? DEPARTMENT_LABELS[d] : "All"}
+              </button>
+            ))}
+          </div>
+        </>
+      }
+      header={(exportButtons) => (
+        <>
+          <PageHeader
+            title="Packaging"
+            description="What was packed, from which batch, and where it went."
+            action={
+              <>
+                {exportButtons}
+                {canCreate && <LinkButton href="/packaging/new">New issue</LinkButton>}
+              </>
+            }
+          />
+          {notice}
+        </>
+      )}
+      summary={(matching, total) => {
+        const voids = matching.filter((r) => r.voided_at).length;
+        return (
+          <>
+            {matching.length < total ? `${matching.length} of ${total}` : total} {total === 1 ? "issue" : "issues"}
+            {voids > 0 && `, ${voids} void`}
+            {hasExtra && <span className="max-md:hidden"> · amber = more used than the number of packs</span>}
+            {filters.from && filters.to && filters.from > filters.to && (
+              <span className="text-red"> · the From date is after the To date</span>
+            )}
+          </>
+        );
+      }}
+      card={(r) => (
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[15px] font-medium">{r.code}</p>
+            <p className="text-[13px] text-muted">{formatDate(r.issue_date)}</p>
+          </div>
+          <div className="mt-2 flex items-start justify-between gap-3">
+            <Product r={r} />
+            <div className="flex shrink-0 gap-1.5">
+              {r.voided_at && <Badge status="voided">Void</Badge>}
+              <Department r={r} />
+            </div>
+          </div>
+          {r.voided_at && <VoidDetails r={r} />}
+          <div className="my-2 flex items-end justify-between gap-3">
+            <Packed r={r} />
+            {voidButton(r)}
+          </div>
+          <div className="border-t border-border pt-2">
+            <Materials r={r} />
+          </div>
+        </div>
+      )}
     />
   );
 }

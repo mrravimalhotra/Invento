@@ -713,16 +713,17 @@ Finished Product needs an approved recipe (MFR) and approved raw material batche
 Packaging uses the same stock the Inventory Ledger tracks: an issue here shows there as an outgoing movement. For a finished batch it's the last step before it leaves Atharva, apart from the certificate and labels that go with it.
 
 **Voiding an issue made by mistake** (Inventory Manager or System Admin)
-1. On the Packaging list, click **Void** in the issue's Status column.
+1. On the Packaging list, click **Void** at the end of the issue's row (on a phone, on its card).
 2. A red box lists what goes back: the bulk to its batch, each packaging material to the batches it came from, and the packs taken off Packaged Finished Product stock.
-3. Give a reason (at least 3 characters) and click **Yes, void**. Nothing is deleted: the stock goes back through new ledger rows, and the issue stays on the list struck through, with a **Void** badge, the date, who voided it and why.
+3. Give a reason (at least 3 characters) and click **Yes, void**. Nothing is deleted: the stock goes back through new ledger rows, and the issue stays on the list in grey, with a red **Void** label, the date, who voided it and why.
 4. A Production issue can be voided only while its RM-FP batch hasn't been used in a finished product batch or written off. Its RM-FP batch then leaves stock and its QC record is marked Void.
 
 **Good to know**
 - You can't issue more than a batch has available; the form stops you before stock goes negative. When a batch or packaging material is short, a red "Not enough stock for …" message names the line and shows what's available against what you asked for. The quantity box turns red, and Add line and Save stay greyed out until it's fixed.
 - There is no repack or unpack: every issue is a pack. A mistaken issue is voided (above), not edited.
 - **Retest blocks packing.** A finished product batch cannot be packed while it is expired, past its retest date, or while a retest of it is open on the Quality Control page. The form says why. When the retest is approved the batch can be packed again; a rejected retest takes the remaining bulk out of stock (packs already made stay). Samples taken for a retest come off the bulk, so they reduce what is left to pack.
-- The Packaging list has a Packing Register PDF for printing.
+- The Packaging list shows each issue's code and date, the product and its batch, what was packed, which department it was for and the materials used. An amber **+1** means one more of that material was used than the number of packs.
+- Search by code, product, batch or material, or filter by issue date (**From** and **To**) and department. On a phone, tap **Filters**. **Excel** and **PDF** download the Packing Register for the rows that match.
 
 ## Admin
 

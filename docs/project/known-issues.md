@@ -918,3 +918,12 @@ Ravi ran `/code-review high` on the P6-01 commit (`a94fcfa`) and asked to fix al
 - `/items` now shows Raw material; All is `/items?category=all`. An unknown tab in the address also falls back to Raw material.
 - The low stock alert in the top bar and the Dashboard low stock list open the All tab, so a packaging item in an alert is not hidden.
 - Live check: E100.
+
+## Pass 135 — Packaging list redesigned (25 Dec 2026, no migration; FB-0066 a and b)
+
+- Approved picture: version 3. Columns: Issue (code, date), Product (name, batch), Packed, For, Materials used (one per line, amber +N for extras), Void. One card per issue on phones.
+- New filters: issue date From / To and department. R&D was added to the department filter (the picture showed only Store and Production). Excel and PDF follow the filters and have a Product column; the separate Export PDF button file was removed.
+- Voided issues are grey with a red Void label instead of struck through; date, person, reason and bulk returned stay.
+- `DataTable` gained an optional open layout; other lists are unchanged.
+- FB-0066 c (automatic unit count on New issue) is not built.
+- Checks: type-check, lint, 61 unit tests (5 new), build, and a browser check at 1130 and 390 px with the live rows. Live check: E101.

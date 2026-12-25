@@ -2,12 +2,6 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getCurrentUser } from "@/lib/auth/session";
 import { canWrite } from "@/lib/constants/roles";
-import { PageHeader } from "@/components/ui/page-header";
-import { Card } from "@/components/ui/card";
-import { LinkButton } from "@/components/ui/button";
-import { formatDate, formatNumber, fpBatchShort } from "@/lib/utils";
-import { materialsSummary, rmFpBatchesText, rmFpItemCodesText } from "@/lib/packaging-materials";
-import { PackagingExportButton } from "./packaging-export-button";
 import { PackagingTable, type PackagingRow } from "./packaging-table";
 import { LoadWarning } from "@/components/ui/load-warning";
 
@@ -48,46 +42,25 @@ export default async function PackagingListPage({
     for (const r of rows) r.voided_by_name = r.voided_by ? (names.get(r.voided_by) ?? null) : null;
   }
 
-  const pdfRows = rows.map((r) => [
-    r.code,
-    r.finished_product_batches
-      ? fpBatchShort(r.finished_product_batches.batch_number, r.finished_product_batches.short_batch_no)
-      : "—",
-    r.pack_size,
-    formatNumber(r.unit_count, 0),
-    r.department,
-    materialsSummary(r.packaging_issue_items),
-    rmFpItemCodesText(r.production_issue_batches),
-    rmFpBatchesText(r.production_issue_batches),
-    formatDate(r.issue_date),
-    r.voided_at ? `VOID ${formatDate(r.voided_at)}: ${r.void_reason ?? ""}` : "",
-  ]);
-
   return (
-    <div>
-      <PageHeader
-        title="Packaging"
-        description="Packing register — issues finished product out to a department against an Approved FP batch. Doubles as the legacy FormPackingList."
-        action={
-          <div className="flex gap-2">
-            <PackagingExportButton rows={pdfRows} />
-            {canCreate && <LinkButton href="/packaging/new">New issue</LinkButton>}
-          </div>
-        }
-      />
-      <LoadWarning errors={[loadError]} what="the packaging list" />
-      {createdCount > 0 && (
-        <p className="mb-4 rounded-md bg-brand-light px-3 py-2 text-sm text-brand-dark">
-          {createdCount === 1
-            ? "New packaging issue has been successfully added."
-            : `${createdCount} packaging issues have been successfully added${
-                createdCodes.length > 1 ? ` (${createdCodes[0]} to ${createdCodes[createdCodes.length - 1]})` : ""
-              }.`}
-        </p>
-      )}
-      <Card>
-        <PackagingTable rows={rows} canVoid={canVoid} />
-      </Card>
-    </div>
+    <PackagingTable
+      rows={rows}
+      canVoid={canVoid}
+      canCreate={canCreate}
+      notice={
+        <>
+          <LoadWarning errors={[loadError]} what="the packaging list" />
+          {createdCount > 0 && (
+            <p className="mb-4 rounded-md bg-brand-light px-3 py-2 text-sm text-brand-dark">
+              {createdCount === 1
+                ? "New packaging issue has been successfully added."
+                : `${createdCount} packaging issues have been successfully added${
+                    createdCodes.length > 1 ? ` (${createdCodes[0]} to ${createdCodes[createdCodes.length - 1]})` : ""
+                  }.`}
+            </p>
+          )}
+        </>
+      }
+    />
   );
 }

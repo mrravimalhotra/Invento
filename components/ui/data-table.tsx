@@ -18,6 +18,8 @@ export type Column<T> = {
   accessor: (row: T) => React.ReactNode;
   sortValue?: (row: T) => string | number;
   searchValue?: (row: T) => string;
+  /** FB-0066: the heading is only read out by screen readers (a column of buttons). */
+  hideHeader?: boolean;
 };
 
 type SortKey = string | number;
@@ -56,6 +58,14 @@ export function DataTable<T>({
   isInactive,
   exportConfig,
   rowAfter,
+  rowClassName,
+  rowFilter,
+  filters,
+  filterCount = 0,
+  onClearFilters,
+  header,
+  summary,
+  card,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -80,6 +90,20 @@ export function DataTable<T>({
   exportConfig?: TableExport<T>;
   /** P6-01: a full-width row shown under a row (for example a confirmation box); null for none. */
   rowAfter?: (row: T) => React.ReactNode;
+  rowClassName?: (row: T) => string | undefined;
+  /** FB-0066: the list's own filters. rowFilter keeps a row (memoize it: a new one returns to page 1),
+   *  filters are the controls, filterCount how many are set, onClearFilters empties them. */
+  rowFilter?: (row: T) => boolean;
+  filters?: React.ReactNode;
+  filterCount?: number;
+  onClearFilters?: () => void;
+  /** FB-0066: open layout. Draws the page header with the export buttons in it, then the filters,
+   *  then the table in its own card (so do not wrap this table in a Card). */
+  header?: (exportButtons: React.ReactNode) => React.ReactNode;
+  /** Open layout: the line above the table, from the rows that match. */
+  summary?: (matching: T[], total: number) => React.ReactNode;
+  /** Open layout: one record as a card, shown on phones instead of the table. */
+  card?: (row: T) => React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
@@ -113,13 +137,21 @@ export function DataTable<T>({
     return activeFiltered.filter((row) => !isLegacy(row));
   }, [activeFiltered, isLegacy, hideLegacy]);
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [lastRowFilter, setLastRowFilter] = useState(() => rowFilter);
+  if (rowFilter !== lastRowFilter) {
+    setLastRowFilter(() => rowFilter);
+    setPage(0);
+  }
+
   const filtered = useMemo(() => {
-    if (!query.trim()) return legacyFiltered;
+    const kept = rowFilter ? legacyFiltered.filter(rowFilter) : legacyFiltered;
+    if (!query.trim()) return kept;
     const q = query.toLowerCase();
-    return legacyFiltered.filter((row) =>
+    return kept.filter((row) =>
       columns.some((c) => c.searchValue?.(row)?.toLowerCase().includes(q))
     );
-  }, [legacyFiltered, query, columns]);
+  }, [legacyFiltered, rowFilter, query, columns]);
 
   // SCAN-P7-18: click a heading to sort ascending, again for descending, a third time to
   // go back to the original order. Sorting happens before paging and before export.
@@ -202,10 +234,15 @@ export function DataTable<T>({
     }
   }
 
-  return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3">
-        <div className="relative max-w-xs flex-1">
+  function clearAll() {
+    setQuery("");
+    setSource("all");
+    setPage(0);
+    onClearFilters?.();
+  }
+
+  const searchBox = (
+        <div className={cn("relative flex-1", header ? "min-w-40" : "max-w-xs")}>
           <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted" />
           <Input
             aria-label={searchPlaceholder}
@@ -218,6 +255,9 @@ export function DataTable<T>({
             }}
           />
         </div>
+  );
+  const toggles = (
+    <>
         {isOpeningStock && openingCount > 0 && (
           <label className="flex items-center gap-2 text-sm text-muted">
             Source
@@ -262,7 +302,9 @@ export function DataTable<T>({
             <span className="text-xs text-muted">({legacyCount} migrated from old app)</span>
           </label>
         )}
-        {exportConfig && (
+    </>
+  );
+  const exportButtons = exportConfig && (
           <div className="flex items-center gap-2">
             {exportConfig.formats.includes("excel") && (
               <Button size="sm" variant="secondary" disabled={exporting !== null || filtered.length === 0} onClick={() => runExport("excel")}>
@@ -277,8 +319,32 @@ export function DataTable<T>({
               </Button>
             )}
           </div>
-        )}
-      </div>
+        );
+  const emptyMessage = (
+    <>
+                  {/* SCAN-P7-20: say so when a search or filter removed every row, instead of "none yet". */}
+                  {rows.length > 0 ? (
+                    <span>
+                      {query.trim() ? `No rows match \u201c${query.trim()}\u201d.` : "No rows match."}{" "}
+                      {hideLegacy && isLegacy ? "“Hide legacy data” is on. " : ""}
+                      <button
+                        type="button"
+                        className="font-medium text-brand-dark hover:underline max-md:min-h-11"
+                        onClick={clearAll}
+                      >
+                        Clear search and filters
+                      </button>
+                    </span>
+                  ) : (
+                    <>
+                      {emptyLabel}
+                      {emptyHint && <span className="mt-1 block text-xs">{emptyHint}</span>}
+                    </>
+                  )}
+    </>
+  );
+  const table = (
+    <>
       <div className="relative">
       <div ref={scrollRef} onScroll={checkScroll} className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -294,7 +360,9 @@ export function DataTable<T>({
                     aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : undefined}
                     className={cn("px-4 py-2.5 whitespace-nowrap", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-[#fafafa]")}
                   >
-                    {canSort ? (
+                    {c.hideHeader ? (
+                      <span className="sr-only">{c.header}</span>
+                    ) : canSort ? (
                       <button
                         type="button"
                         onClick={() => toggleSort(c.header)}
@@ -313,7 +381,7 @@ export function DataTable<T>({
                     ) : (
                       c.header
                     )}
-                    <TermHint text={c.header} />
+                    {!c.hideHeader && <TermHint text={c.header} />}
                   </th>
                 );
               })}
@@ -323,29 +391,7 @@ export function DataTable<T>({
             {pageRows.length === 0 && (
               <tr>
                 <td colSpan={columns.length} className="px-4 py-10 text-center text-muted">
-                  {/* SCAN-P7-20: say so when a search or filter removed every row, instead of "none yet". */}
-                  {rows.length > 0 ? (
-                    <span>
-                      {query.trim() ? `No rows match \u201c${query.trim()}\u201d.` : "No rows match."}{" "}
-                      {hideLegacy && isLegacy ? "“Hide legacy data” is on. " : ""}
-                      <button
-                        type="button"
-                        className="font-medium text-brand-dark hover:underline max-md:min-h-11"
-                        onClick={() => {
-                          setQuery("");
-                          setSource("all");
-                          setPage(0);
-                        }}
-                      >
-                        Clear search and filters
-                      </button>
-                    </span>
-                  ) : (
-                    <>
-                      {emptyLabel}
-                      {emptyHint && <span className="mt-1 block text-xs">{emptyHint}</span>}
-                    </>
-                  )}
+                  {emptyMessage}
                 </td>
               </tr>
             )}
@@ -353,7 +399,7 @@ export function DataTable<T>({
               const after = rowAfter?.(row);
               return (
                 <Fragment key={i}>
-                  <tr className="border-b border-border last:border-0 hover:bg-black/[0.015]">
+                  <tr className={cn("border-b border-border last:border-0 hover:bg-black/[0.015]", rowClassName?.(row))}>
                     {columns.map((c, ci) => (
                       <td key={c.header} className={cn("px-4 py-2.5 align-top", ci === 0 && "max-md:sticky max-md:left-0 max-md:bg-card")}>
                         {c.accessor(row)}
@@ -381,8 +427,12 @@ export function DataTable<T>({
       )}
       </div>
       {moreRight && <p className="px-4 py-1.5 text-xs text-muted md:hidden">Swipe sideways to see more columns →</p>}
-      {rows.length > 0 && (
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-sm text-muted">
+    </>
+  );
+  const pager = (
+    <>
+      {rows.length > 0 && !(summary && pageCount === 1) && (
+        <div className={cn("flex items-center justify-between border-t border-border px-4 py-2.5 text-sm text-muted", header && "max-md:border-0 max-md:px-0")}>
           <span>
             {pageCount > 1 ? `Page ${currentPage + 1} of ${pageCount} · ` : ""}
             {filtered.length} {filtered.length === 1 ? "row" : "rows"}
@@ -410,6 +460,62 @@ export function DataTable<T>({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (header) {
+    const setCount = filterCount + (source !== "all" ? 1 : 0);
+    return (
+      <div>
+        {header(<div className="max-md:hidden">{exportButtons}</div>)}
+        <div className="mb-2 flex flex-wrap items-center gap-2.5">
+          {searchBox}
+          <Button variant="secondary" className="md:hidden" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+            Filters{setCount > 0 ? ` (${setCount})` : ""}
+          </Button>
+          <div className={cn("flex-wrap items-center gap-2.5 md:flex", filtersOpen ? "flex max-md:w-full" : "max-md:hidden")}>
+            {filters}
+            {toggles}
+            {(setCount > 0 || query.trim() !== "") && (
+              <button type="button" onClick={clearAll} className="px-1 text-sm font-medium text-brand hover:underline max-md:min-h-11">
+                Clear
+              </button>
+            )}
+            <div className="md:hidden">{exportButtons}</div>
+          </div>
+        </div>
+        {summary && rows.length > 0 && <p className="mb-2.5 text-sm text-muted">{summary(filtered, rows.length)}</p>}
+        <div className={cn("rounded-lg border border-border bg-card shadow-sm", card && "max-md:hidden")}>
+          {table}
+          {pager}
+        </div>
+        {card && (
+          <div className="flex flex-col gap-2.5 md:hidden">
+            {pageRows.length === 0 && (
+              <div className="rounded-lg border border-border bg-card px-4 py-10 text-center text-sm text-muted">{emptyMessage}</div>
+            )}
+            {pageRows.map((row, i) => (
+              <div key={i} className={cn("rounded-lg border border-border bg-card p-3.5 text-sm shadow-sm", rowClassName?.(row))}>
+                {card(row)}
+                {rowAfter?.(row)}
+              </div>
+            ))}
+            {pager}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3">
+        {searchBox}
+        {toggles}
+        {exportButtons}
+      </div>
+      {table}
+      {pager}
     </div>
   );
 }
